@@ -45,15 +45,30 @@ print(env.episode_params["insertion_layout"])  # "top" or "horizontal"
 The existing wall fixture is enabled automatically for `"horizontal"` and
 `"random"`. The mode can also be overridden for one reset with
 `env.reset(seed=7, hole="top")` or `env.reset(seed=7, hole="horizontal")`.
+For horizontal insertion, set `DomainRandomizationConfig.wall_position` to
+`"left"`, `"front"`, or `"right"`. These locations are relative to the robot
+facing +X toward the platform: left is +Y, right is -Y, and front is the near
+(-X) edge. The wall opening faces inward toward the platform center. The
+default is `"right"`, matching the original wall location.
+
+```python
+config = EpisodeConfig(
+    domain_randomization=DomainRandomizationConfig(
+        insertion_layout="horizontal",
+        wall_position="left",
+    ),
+)
+env = KinovaPegInHoleEnv(config=config)
+obs = env.reset(seed=7)
+print(env.episode_params["wall_position"])  # "left"
+```
 
 ## Keep the insertion setup coherent
 
-The selected layout must determine every quantity that defines the task, not
-just the visible wall. For a generalized rotating-fixture implementation,
-derive the wall pose, hole entry pose, support geometry, peg start target, and
-approach axis from one sampled layout transform. Apply the transform to visual
-and collision geometry together. Keep the table fixed if the intended change is
-to rotate the fixture while leaving the work surface in place.
+The selected layout determines the wall pose, hole entry pose, support
+geometry, peg start target, and approach axis together. Wall placements are
+fixed platform-edge choices; hole offsets are sampled in the active hole's
+local plane. The table stays fixed.
 
 The peg should start at a seeded standoff along the selected hole's entry axis,
 with its insertion axis pointing opposite that axis. Lateral start offsets
@@ -62,30 +77,29 @@ lets the same setup logic work for both downward and horizontal insertion.
 
 ## Current environment behavior
 
-The environment already has separate top and wall-mounted hole assemblies. It
-does **not** currently rotate one shared wall-and-hole fixture: top entry uses
-the table hole, while horizontal entry selects the existing side hole and
-vertical wall. The model keeps the table fixed. For either selected hole, reset
-randomizes hole position in that fixture's plane, rotates the hole about its
-entry axis, sets the peg start along the hole axis, and aligns the peg to that
-axis. The observation expresses peg-to-hole displacement in the active hole
-frame, and success checks use local lateral error, insertion depth, and peg to
-hole axis tilt. Contact checks classify peg contact against hole geometry and
-the wall or table obstacles. Because the model can contain both hole assemblies,
-future contact-based criteria should distinguish the active hole from the
-inactive one.
+The environment has separate top and wall-mounted hole assemblies. Horizontal
+entry places the vertical wall at the selected left, front, or right platform
+edge, with the opening facing inward. For either selected hole, reset
+randomizes position in the active fixture plane, rotates the hole about its
+entry axis, sets the peg start along that axis, and aligns the peg to it. The
+observation expresses peg-to-hole displacement in the active hole frame, and
+success checks use local lateral error, insertion depth, and peg-to-hole-axis
+tilt. Contact checks classify peg contact against hole geometry and the wall or
+table obstacles. Because the model can contain both hole assemblies, contact
+reports may include the inactive assembly if the peg reaches it.
 
 The existing `DomainRandomizationConfig` bounds also cover:
 
-- hole position within the table plane (top) or wall plane (horizontal),
+- hole position within the table plane (top) or selected wall plane (horizontal),
 - hole yaw about its own entry axis,
 - peg start standoff and local lateral offset,
 - peg/hole friction and hole clearance,
 - key-light position and intensity/tint, and
 - command latency steps.
 
-Each episode records its selected `insertion_layout`, active hole, sampled hole
-pose, start target, friction, clearance, latency, and lighting in
+Each episode records its selected `insertion_layout`, `wall_position` when
+horizontal entry is active, active hole, sampled hole pose, start target,
+friction, clearance, latency, and lighting in
 `env.episode_params`; step results include these parameters for logging.
 
 ## Viewer, training, and verification
@@ -97,13 +111,11 @@ from `episode_params` with every trajectory so examples can be stratified and
 replayed with their original seed.
 
 Verification should reset at fixed seeds for `"top"`, `"horizontal"`, and
-`"random"`, checking that the selected geometry, peg start pose, observation
-frame, contact classification, and success metrics agree with the active hole.
-The viewer's scripted insertion should compute its tracking error in the hole
-frame (or use the full world-space hole-to-peg vector) so it can replay both
-approach directions. The current `verify_sim.py` insertion demo explicitly
-resets to `hole="top"` and computes only world X/Y error, so it remains a
-top-entry visualization until that script is generalized.
+`"random"`, as well as each wall position, checking the selected geometry, peg
+start pose, observation frame, contact classification, and success metrics.
+`verify_sim.py` can show each wall position with `--layout horizontal
+--wall-position left|front|right`; `--layout random` reproducibly chooses the
+insertion orientation from the seed.
 
 ## Module API
 

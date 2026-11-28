@@ -40,6 +40,7 @@ try:
     from intent_preserving_teleop.simulation import DEFAULT_HOME_QPOS, KinovaPegInHoleEnv
     from intent_preserving_teleop.schema import (
         CartesianCommand,
+        DomainRandomizationConfig,
         EpisodeConfig,
         EpisodeStatus,
         SensorRealismConfig,
@@ -48,6 +49,7 @@ except ImportError:
     from peg_in_hole_env import DEFAULT_HOME_QPOS, KinovaPegInHoleEnv  # type: ignore
     from schema import (  # type: ignore
         CartesianCommand,
+        DomainRandomizationConfig,
         EpisodeConfig,
         EpisodeStatus,
         SensorRealismConfig,
@@ -225,9 +227,15 @@ def launch_insertion_demo(
     """Show the same scripted alignment and insertion used by the trial check."""
     import mujoco.viewer  # type: ignore
 
-    obs = env.reset(seed=seed, hole="top")
+    # Respect the environment's configured insertion_layout (top, horizontal,
+    # or seeded random) so the viewer follows the same layout as an episode.
+    obs = env.reset(seed=seed)
     finished = False
-    print("\n[viewer] Showing seeded scripted peg insertion.")
+    print(
+        "\n[viewer] Showing seeded scripted peg insertion: "
+        f"layout={env.episode_params['insertion_layout']}, "
+        f"wall_position={env.episode_params['wall_position']}."
+    )
     print("[viewer] Close the window to stop; contact points/forces are toggled with C/F.")
     with mujoco.viewer.launch_passive(env.model, env.data) as viewer:
         if wrist_camera:
@@ -244,11 +252,17 @@ def launch_insertion_demo(
         while viewer.is_running():
             t0 = time.perf_counter()
             if not finished:
-                err = obs.hole_pos[:2] - obs.peg_pos[:2]
-                if np.linalg.norm(err) > 0.004:
-                    linear = np.array([2.0 * err[0], 2.0 * err[1], 0.0])
+                # Work in world coordinates but remove the axial component
+                # while aligning. This supports both top and wall entry.
+                hole_rot = np.zeros(9, dtype=np.float64)
+                mujoco.mju_quat2Mat(hole_rot, obs.hole_quat)
+                hole_axis = hole_rot.reshape(3, 3)[:, 2]
+                err = obs.hole_pos - obs.peg_pos
+                lateral_err = err - np.dot(err, hole_axis) * hole_axis
+                if np.linalg.norm(lateral_err) > 0.004:
+                    linear = 2.0 * lateral_err
                 else:
-                    linear = np.array([1.5 * err[0], 1.5 * err[1], -0.05])
+                    linear = 1.5 * lateral_err - 0.05 * hole_axis
                 result = env.step(CartesianCommand(linear=linear, angular=np.zeros(3)))
                 obs = result.observation
                 if result.done:
@@ -283,12 +297,29 @@ def main() -> None:
     )
     parser.add_argument("--test-camera", action="store_true", help="Also test wrist_cam rendering.")
     parser.add_argument("--seed", type=int, default=0, help="Episode seed for --viewer / --viewer-only.")
+    parser.add_argument(
+        "--layout",
+        choices=("top", "horizontal", "random"),
+        default="top",
+        help="Insertion layout for the scripted viewer; random is selected reproducibly from --seed.",
+    )
+    parser.add_argument(
+        "--wall-position",
+        choices=("left", "front", "right"),
+        default="right",
+        help="Vertical wall location on the platform for horizontal insertion.",
+    )
     args = parser.parse_args()
 
     if args.wrist_camera and not args.viewer_insertion:
         parser.error("--wrist-camera requires --viewer-insertion.")
 
-    env = KinovaPegInHoleEnv(kinova_dir=args.kinova_dir)
+    config = EpisodeConfig(
+        domain_randomization=DomainRandomizationConfig(
+            insertion_layout=args.layout, wall_position=args.wall_position
+        )
+    )
+    env = KinovaPegInHoleEnv(kinova_dir=args.kinova_dir, config=config)
     try:
         if args.viewer_only:
             launch_viewer(env, seed=args.seed)
