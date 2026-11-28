@@ -305,7 +305,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--wall-position",
-        choices=("left", "front", "right"),
+        choices=("left", "front", "right", "back"),
         default="right",
         help="Vertical wall location on the platform for horizontal insertion.",
     )

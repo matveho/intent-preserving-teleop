@@ -106,7 +106,7 @@ SIDE_HOLE_BASE_QUAT = (float(np.sqrt(0.5)), -float(np.sqrt(0.5)), 0.0, 0.0)
 SIDE_WALL_HALF_EXTENTS = (0.16, SIDE_WALL_THICKNESS_HALF, 0.15)
 
 # Wall locations are named relative to the robot facing +X toward the table:
-# left is +Y, right is -Y, and front is the near (-X) edge of the platform.
+# left is +Y, right is -Y, front is the near (-X) edge, and back is +X.
 # Each hole's local +Z entry axis points inward across the platform.
 WALL_PLACEMENTS = {
     "left": {
@@ -117,6 +117,11 @@ WALL_PLACEMENTS = {
     "front": {
         "pos": (0.30, 0.0, 0.20),
         "quat": (float(np.sqrt(0.5)), 0.0, float(np.sqrt(0.5)), 0.0),
+        "half_extents": (SIDE_WALL_THICKNESS_HALF, 0.16, 0.15),
+    },
+    "back": {
+        "pos": (0.76, 0.0, 0.20),
+        "quat": (float(np.sqrt(0.5)), 0.0, -float(np.sqrt(0.5)), 0.0),
         "half_extents": (SIDE_WALL_THICKNESS_HALF, 0.16, 0.15),
     },
     "right": {

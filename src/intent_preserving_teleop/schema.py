@@ -101,7 +101,7 @@ class DomainRandomizationConfig:
     # either layout per seeded episode.
     insertion_layout: str = "top"  # "top" | "horizontal" | "random"
     # Location of the vertical wall when horizontal insertion is enabled.
-    wall_position: str = "right"  # "left" | "front" | "right"
+    wall_position: str = "right"  # "left" | "front" | "right" | "back"
     hole_xy_range_m: Tuple[float, float] = (0.04, 0.04)     # +/- half-range around nominal
     hole_yaw_range_rad: float = 0.25                        # +/- rad
     peg_start_xy_offset_m: Tuple[float, float] = (0.06, 0.06)

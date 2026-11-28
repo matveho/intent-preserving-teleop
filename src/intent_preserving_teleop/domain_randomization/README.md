@@ -46,10 +46,11 @@ The existing wall fixture is enabled automatically for `"horizontal"` and
 `"random"`. The mode can also be overridden for one reset with
 `env.reset(seed=7, hole="top")` or `env.reset(seed=7, hole="horizontal")`.
 For horizontal insertion, set `DomainRandomizationConfig.wall_position` to
-`"left"`, `"front"`, or `"right"`. These locations are relative to the robot
-facing +X toward the platform: left is +Y, right is -Y, and front is the near
-(-X) edge. The wall opening faces inward toward the platform center. The
-default is `"right"`, matching the original wall location.
+`"left"`, `"front"`, `"right"`, or `"back"`. These locations are relative to
+the robot facing +X toward the platform: left is +Y, right is -Y, front is the
+near (-X) edge, and back is the far (+X) edge. The front and back walls face
+opposite directions, with each opening toward the platform center. The default
+is `"right"`, matching the original wall location.
 
 ```python
 config = EpisodeConfig(
@@ -78,7 +79,7 @@ lets the same setup logic work for both downward and horizontal insertion.
 ## Current environment behavior
 
 The environment has separate top and wall-mounted hole assemblies. Horizontal
-entry places the vertical wall at the selected left, front, or right platform
+entry places the vertical wall at the selected left, front, right, or back platform
 edge, with the opening facing inward. For either selected hole, reset
 randomizes position in the active fixture plane, rotates the hole about its
 entry axis, sets the peg start along that axis, and aligns the peg to it. The
@@ -114,7 +115,7 @@ Verification should reset at fixed seeds for `"top"`, `"horizontal"`, and
 `"random"`, as well as each wall position, checking the selected geometry, peg
 start pose, observation frame, contact classification, and success metrics.
 `verify_sim.py` can show each wall position with `--layout horizontal
---wall-position left|front|right`; `--layout random` reproducibly chooses the
+--wall-position left|front|right|back`; `--layout random` reproducibly chooses the
 insertion orientation from the seed.
 
 ## Module API
