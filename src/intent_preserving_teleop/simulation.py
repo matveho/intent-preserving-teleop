@@ -58,6 +58,7 @@ try:
         RobotBackend,
         StepResult,
     )
+    from intent_preserving_teleop.domain_randomization import resolve_insertion_layout
 except ImportError:
     from schema import (  # type: ignore
         CartesianCommand,
@@ -70,6 +71,7 @@ except ImportError:
         RobotBackend,
         StepResult,
     )
+    from domain_randomization import resolve_insertion_layout  # type: ignore
 
 # Conservative Kinova Gen3 7-DoF home posture (arm forward, tool pointing down)
 DEFAULT_HOME_QPOS = np.array(
@@ -102,6 +104,32 @@ SIDE_WALL_THICKNESS_HALF = 0.010
 SIDE_HOLE_NOMINAL_POS = (0.50, -0.28, 0.20)
 SIDE_HOLE_BASE_QUAT = (float(np.sqrt(0.5)), -float(np.sqrt(0.5)), 0.0, 0.0)
 SIDE_WALL_HALF_EXTENTS = (0.16, SIDE_WALL_THICKNESS_HALF, 0.15)
+
+# Wall locations are named relative to the robot facing +X toward the table:
+# left is +Y, right is -Y, front is the near (-X) edge, and back is +X.
+# Each hole's local +Z entry axis points inward across the platform.
+WALL_PLACEMENTS = {
+    "left": {
+        "pos": (0.52, 0.30, 0.20),
+        "quat": (float(np.sqrt(0.5)), float(np.sqrt(0.5)), 0.0, 0.0),
+        "half_extents": (0.16, SIDE_WALL_THICKNESS_HALF, 0.15),
+    },
+    "front": {
+        "pos": (0.30, 0.0, 0.20),
+        "quat": (float(np.sqrt(0.5)), 0.0, float(np.sqrt(0.5)), 0.0),
+        "half_extents": (SIDE_WALL_THICKNESS_HALF, 0.16, 0.15),
+    },
+    "back": {
+        "pos": (0.76, 0.0, 0.20),
+        "quat": (float(np.sqrt(0.5)), 0.0, -float(np.sqrt(0.5)), 0.0),
+        "half_extents": (SIDE_WALL_THICKNESS_HALF, 0.16, 0.15),
+    },
+    "right": {
+        "pos": (0.50, -0.28, 0.20),
+        "quat": (float(np.sqrt(0.5)), -float(np.sqrt(0.5)), 0.0, 0.0),
+        "half_extents": (0.16, SIDE_WALL_THICKNESS_HALF, 0.15),
+    },
+}
 
 # Optional second hole (OFF by default; enable with enable_second_hole=True).
 #   "table": same vertical orientation as the top hole, 15 cm to its right (-Y).
@@ -272,6 +300,8 @@ def build_peg_in_hole_xml(
     nominal_hole_pos: Tuple[float, float, float] = TOP_HOLE_NOMINAL_POS,
     second_hole_layout: Optional[str] = None,
     side_hole_pos: Optional[Tuple[float, float, float]] = None,
+    side_hole_quat: Optional[Tuple[float, float, float, float]] = None,
+    side_wall_half_extents: Tuple[float, float, float] = SIDE_WALL_HALF_EXTENTS,
 ) -> str:
     """Build a self-contained MJCF XML string: Kinova Gen3 + peg + top hole.
 
@@ -507,17 +537,20 @@ def build_peg_in_hole_xml(
             )
         layout = SECOND_HOLE_LAYOUTS[second_hole_layout]
         sx, sy, sz = side_hole_pos if side_hole_pos is not None else layout["pos"]
+        hole_quat = side_hole_quat if side_hole_quat is not None else layout["quat"]
         if layout["wall"]:
-            # Vertical plate standing on the table; its +Y face coincides with
-            # the hole body origin plane.
-            wall_hx, wall_hy, wall_hz = SIDE_WALL_HALF_EXTENTS
+            # Place the wall just outside its entry plane; the hole's local +Z
+            # axis points inward from the wall toward the platform center.
+            wall_hx, wall_hy, wall_hz = side_wall_half_extents
+            wall_axis = _quat_to_rotmat(np.asarray(hole_quat, dtype=np.float64))[:, 2]
+            wall_center = np.array([sx, sy, sz]) - wall_axis * SIDE_WALL_THICKNESS_HALF
             ET.SubElement(
                 worldbody,
                 "geom",
                 {
                     "name": "side_wall",
                     "type": "box",
-                    "pos": f"{sx:.4f} {sy - wall_hy:.4f} {sz:.4f}",
+                    "pos": " ".join(f"{v:.4f}" for v in wall_center),
                     "size": f"{wall_hx:.4f} {wall_hy:.4f} {wall_hz:.4f}",
                     "material": "wall_mat",
                     "condim": "3",
@@ -527,7 +560,7 @@ def build_peg_in_hole_xml(
             worldbody,
             prefix="side_hole",
             pos=(sx, sy, sz),
-            quat_wxyz=layout["quat"],
+            quat_wxyz=hole_quat,
             peg_radius=peg_radius,
             clearance_m=clearance_m,
             hole_depth=hole_depth,
@@ -554,17 +587,32 @@ class KinovaPegInHoleEnv(RobotBackend):
         hole_depth: float = 0.045,
         dls_damping: float = 0.04,
         nullspace_gain: float = 0.5,
-        hole: str = "top",
+        hole: Optional[str] = None,
         enable_second_hole: bool = False,
         second_hole_layout: str = "table",
     ) -> None:
+        self.config = config or EpisodeConfig()
+        configured_layout = self.config.domain_randomization.insertion_layout
+        if configured_layout not in ("top", "horizontal", "random"):
+            raise ValueError(
+                "domain_randomization.insertion_layout must be 'top', "
+                f"'horizontal', or 'random'; got {configured_layout!r}"
+            )
+        self.wall_placement = self.config.domain_randomization.wall_position
+        self._set_wall_placement(self.wall_placement)
+        requested_layout = hole if hole in ("top", "horizontal", "random") else configured_layout
+        # Horizontal/random layouts need the existing vertical-wall fixture.
+        if requested_layout in ("horizontal", "random"):
+            enable_second_hole = True
+            if second_hole_layout == "table":
+                second_hole_layout = "wall"
         if second_hole_layout not in SECOND_HOLE_LAYOUTS:
             raise ValueError(
                 f"second_hole_layout must be one of {tuple(SECOND_HOLE_LAYOUTS)}, "
                 f"got {second_hole_layout!r}"
             )
-        valid_holes = HOLE_KEYS + ("random",) if enable_second_hole else ("top",)
-        if hole not in valid_holes:
+        valid_holes = HOLE_KEYS + ("horizontal", "random") if enable_second_hole else ("top",)
+        if hole is not None and hole not in valid_holes:
             raise ValueError(
                 f"hole must be one of {valid_holes}, got {hole!r} "
                 f"(enable_second_hole={enable_second_hole})"
@@ -582,19 +630,19 @@ class KinovaPegInHoleEnv(RobotBackend):
             ]
             kinova_dir = next((p for p in candidates if (p / "gen3.xml").exists()), candidates[0])
         self.kinova_dir = Path(kinova_dir)
-        self.config = config or EpisodeConfig()
         self.peg_radius = peg_radius
         self.peg_length = peg_length
         self.hole_depth = hole_depth
         self.dls_damping = dls_damping
         self.nullspace_gain = nullspace_gain
 
-        self._default_hole = hole
-        self.active_hole = "top" if hole == "random" else hole
+        self._default_hole = hole if hole is not None else requested_layout
+        self.active_hole = "top" if self._default_hole in ("random", "horizontal") else self._default_hole
 
         self._nominal_hole_pos = np.array(TOP_HOLE_NOMINAL_POS, dtype=np.float64)
         self._nominal_side_hole_pos = np.array(
-            SECOND_HOLE_LAYOUTS[second_hole_layout]["pos"], dtype=np.float64
+            self._wall_params["pos"] if second_hole_layout == "wall"
+            else SECOND_HOLE_LAYOUTS[second_hole_layout]["pos"], dtype=np.float64
         )
         self._rng = np.random.default_rng(self.config.seed)
         self._renderer: Any = None
@@ -604,6 +652,12 @@ class KinovaPegInHoleEnv(RobotBackend):
         self._init_episode_buffers()
 
     def _build_model(self, clearance_m: float) -> None:
+        wall_quat = self._wall_params["quat"] if self.second_hole_layout == "wall" else None
+        wall_half_extents = (
+            self._wall_params["half_extents"]
+            if self.second_hole_layout == "wall"
+            else SIDE_WALL_HALF_EXTENTS
+        )
         self.xml_str = build_peg_in_hole_xml(
             kinova_dir=self.kinova_dir,
             peg_radius=self.peg_radius,
@@ -613,6 +667,8 @@ class KinovaPegInHoleEnv(RobotBackend):
             nominal_hole_pos=tuple(self._nominal_hole_pos),  # type: ignore[arg-type]
             second_hole_layout=self.second_hole_layout if self.enable_second_hole else None,
             side_hole_pos=tuple(self._nominal_side_hole_pos),  # type: ignore[arg-type]
+            side_hole_quat=wall_quat,  # type: ignore[arg-type]
+            side_wall_half_extents=wall_half_extents,  # type: ignore[arg-type]
         )
         self.model = mujoco.MjModel.from_xml_string(self.xml_str)
         self.data = mujoco.MjData(self.model)
@@ -651,7 +707,9 @@ class KinovaPegInHoleEnv(RobotBackend):
             specs["side"] = (
                 "side_hole",
                 self._nominal_side_hole_pos,
-                np.array(SECOND_HOLE_LAYOUTS[self.second_hole_layout]["quat"], dtype=np.float64),
+                np.array(self._wall_params["quat"], dtype=np.float64)
+                if self.second_hole_layout == "wall"
+                else np.array(SECOND_HOLE_LAYOUTS[self.second_hole_layout]["quat"], dtype=np.float64),
             )
         self._holes: Dict[str, Dict[str, Any]] = {}
         self.hole_geom_ids: set = set()
@@ -683,6 +741,15 @@ class KinovaPegInHoleEnv(RobotBackend):
         self._jacr = np.zeros((3, self.model.nv), dtype=np.float64)
 
         self._verify_peg_mount()
+
+    def _set_wall_placement(self, placement: str) -> None:
+        if placement not in WALL_PLACEMENTS:
+            raise ValueError(
+                "domain_randomization.wall_position must be one of "
+                f"{tuple(WALL_PLACEMENTS)}, got {placement!r}"
+            )
+        self.wall_placement = placement
+        self._wall_params = WALL_PLACEMENTS[placement]
 
     def _select_hole(self, key: str) -> None:
         """Make ``key`` ('top' or 'side') the hole used for observations/success."""
@@ -751,13 +818,48 @@ class KinovaPegInHoleEnv(RobotBackend):
         """
         if config is not None:
             self.config = config
+            layout = self.config.domain_randomization.insertion_layout
+            if layout not in ("top", "horizontal", "random"):
+                raise ValueError(
+                    "domain_randomization.insertion_layout must be 'top', "
+                    f"'horizontal', or 'random'; got {layout!r}"
+                )
+            requested_wall = self.config.domain_randomization.wall_position
+            needs_wall = layout in ("horizontal", "random")
+            if requested_wall not in WALL_PLACEMENTS:
+                raise ValueError(
+                    "domain_randomization.wall_position must be one of "
+                    f"{tuple(WALL_PLACEMENTS)}, got {requested_wall!r}"
+                )
+            rebuild = (needs_wall and (
+                not self.enable_second_hole or self.second_hole_layout != "wall"
+            )) or (
+                self.enable_second_hole
+                and self.second_hole_layout == "wall"
+                and requested_wall != self.wall_placement
+            )
+            self._set_wall_placement(requested_wall)
+            if needs_wall:
+                self.enable_second_hole = True
+                self.second_hole_layout = "wall"
+                self._nominal_side_hole_pos = np.array(self._wall_params["pos"], dtype=np.float64)
+            if rebuild:
+                self._build_model(
+                    clearance_m=self.config.domain_randomization.clearance_mm_range[0] / 1000.0
+                )
         active_seed = self.config.seed if seed is None else seed
         self._rng = np.random.default_rng(active_seed)
         dr = self.config.domain_randomization
 
-        choice = hole if hole is not None else self._default_hole
+        choice = hole if hole is not None else (
+            self.config.domain_randomization.insertion_layout
+            if config is not None
+            else self._default_hole
+        )
+        if choice in ("horizontal", "random") and (hole is None or choice == "horizontal"):
+            choice = resolve_insertion_layout(choice, self._rng)
         available = tuple(self._holes)
-        valid = available + ("random",) if len(available) > 1 else available
+        valid = available + ("horizontal", "random") if len(available) > 1 else available
         if choice not in valid:
             raise ValueError(f"hole must be one of {valid}, got {choice!r}")
         if choice == "random":
@@ -783,14 +885,15 @@ class KinovaPegInHoleEnv(RobotBackend):
         hole_pos = spec["nominal_pos"].copy()
         hole_yaw = 0.0
         if dr.enabled:
-            if choice == "top" or not SECOND_HOLE_LAYOUTS[self.second_hole_layout]["wall"]:
-                # Slide on the table plane (X, Y)
-                hole_pos[0] += float(self._rng.uniform(-dr.hole_xy_range_m[0], dr.hole_xy_range_m[0]))
-                hole_pos[1] += float(self._rng.uniform(-dr.hole_xy_range_m[1], dr.hole_xy_range_m[1]))
-            else:
-                # Slide on the wall plane (X, Z)
-                hole_pos[0] += float(self._rng.uniform(-dr.hole_xy_range_m[0], dr.hole_xy_range_m[0]))
-                hole_pos[2] += float(self._rng.uniform(-dr.hole_xy_range_m[1], dr.hole_xy_range_m[1]))
+            # Sample offsets in the selected hole's local entry plane. This
+            # works for table holes and walls on all three platform edges.
+            base_rot = _quat_to_rotmat(spec["base_quat"])
+            hole_pos += base_rot[:, 0] * float(
+                self._rng.uniform(-dr.hole_xy_range_m[0], dr.hole_xy_range_m[0])
+            )
+            hole_pos += base_rot[:, 1] * float(
+                self._rng.uniform(-dr.hole_xy_range_m[1], dr.hole_xy_range_m[1])
+            )
             hole_yaw = float(self._rng.uniform(-dr.hole_yaw_range_rad, dr.hole_yaw_range_rad))
 
         hole_quat = _hole_quat(spec["base_quat"], hole_yaw)
@@ -850,6 +953,8 @@ class KinovaPegInHoleEnv(RobotBackend):
         self.episode_params = {
             "seed": active_seed,
             "active_hole": choice,
+            "insertion_layout": "horizontal" if choice == "side" else "top",
+            "wall_position": self.wall_placement if choice == "side" else None,
             "hole_pos": hole_pos.tolist(),
             "hole_yaw_rad": hole_yaw,
             "start_target_pos": start_target.tolist(),
