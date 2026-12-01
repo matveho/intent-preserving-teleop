@@ -4,7 +4,7 @@
 
 ## 1. Simulation - Dominik
 
-- [x]  **Build MuJoCo peg-in-hole environment** `L` — **Nov 23 [Monday]**:
+- [X]  **Build MuJoCo peg-in-hole environment** `L` — **Nov 23 [Monday]**:
 
   - use a robot model compatible with 6-DoF Cartesian control, randomized initial peg/target configurations, deterministic reset from a supplied seed, and success/failure detection.
   - Expose robot pose, joint state, peg/hole state, and contact state through the agreed schema.
