@@ -1,5 +1,5 @@
-# add project dependencies here.
 numpy
 scipy
-mujoco
-argparse
+mujoco==3.3.7
+pillow
+python-xlib; sys_platform == 'linux'

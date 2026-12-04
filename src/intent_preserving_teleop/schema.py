@@ -1,24 +1,5 @@
-"""Shared robot, observation, action, and episode schema.
+"""Define robot observations, Cartesian commands and simulation settings."""
 
-Step 0 (Frozen Interface Contract):
-Simulation (MuJoCo), PHANToM teleoperation, demonstration logging, ACT policy
-inference, shared-autonomy arbitration, and the physical Kinova Gen3 Kortex
-backend must all adhere to this schema so swapping sim <-> real only replaces
-the RobotBackend implementation.
-
-Conventions
------------
-- Reference frame : ``base_link`` (robot base, right-handed, +Z up)
-- Linear units    : meters (m), meters/second (m/s), meters/second^2 (m/s^2)
-- Angular units   : radians (rad), radians/second (rad/s), radians/second^2 (rad/s^2)
-- Quaternions     : ``[w, x, y, z]`` unit quaternion (MuJoCo native order)
-- Force / Torque  : Newtons (N), Newton-meters (N*m)
-- Timestamps      : monotonic seconds (float64)
-- Control rate    : 50 Hz default (dt = 0.02 s); MuJoCo physics at 500 Hz (0.002 s)
-
-
-Needs to be verified that it works...
-"""
 
 from __future__ import annotations
 
@@ -29,9 +10,9 @@ from typing import Any, Dict, Literal, Optional, Tuple
 
 import numpy as np
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.2.0"
 BASE_FRAME = "base_link"
-NUM_ARM_JOINTS = 7  # Kinova Gen3 7-DoF
+NUM_ARM_JOINTS = 7  # kinova gen3 joints
 DEFAULT_CONTROL_HZ = 50.0
 DEFAULT_SIM_TIMESTEP = 0.002
 
@@ -53,19 +34,22 @@ class ControlLimits:
     """Physical and safety bounds matched between MuJoCo and physical Gen3."""
 
     control_hz: float = DEFAULT_CONTROL_HZ
-    max_linear_vel: float = 0.25       # m/s (conservative teleop cap)
-    max_angular_vel: float = 0.80      # rad/s
-    max_linear_acc: float = 1.00       # m/s^2
-    max_angular_acc: float = 3.00      # rad/s^2
-    max_joint_vel: float = 1.20        # rad/s
-    # Workspace bounding box in base_link frame (meters)
+    max_linear_vel: float = 0.25  # m/s
+    max_angular_vel: float = 0.80  # rad/s
+    max_linear_acc: float = 1.00  # m/s^2
+    max_angular_acc: float = 3.00  # rad/s^2
+    max_joint_vel: float = 1.20  # rad/s
+    max_joint_target_error_rad: float = 0.06
+    max_target_translation_error_m: float = 0.008
+    max_target_rotation_error_rad: float = 0.08
+    # workspace bounds in robot base frame
     workspace_min: Tuple[float, float, float] = (0.20, -0.40, 0.02)
     workspace_max: Tuple[float, float, float] = (0.75, 0.40, 0.65)
-    # Command transport realism
-    latency_steps: int = 0             # integer control steps of delay
-    lpf_alpha: float = 1.0             # 1.0 = no filtering; (0, 1) = exponential LPF
-    deadband_linear: float = 0.0       # m/s deadband for teleop noise
-    deadband_angular: float = 0.0      # rad/s deadband for teleop noise
+    # command delay and filtering
+    latency_steps: int = 0  # delay in control steps
+    lpf_alpha: float = 1.0  # 1 = no filtering
+    deadband_linear: float = 0.0  # m/s
+    deadband_angular: float = 0.0  # rad/s
 
     @property
     def control_dt(self) -> float:
@@ -82,14 +66,11 @@ class SensorRealismConfig:
     simulator coordinates.
     """
 
-    # 14-bit equivalent (~0.022 deg = 3.835e-4 rad) default; set None to disable
+    # 14 bit encoder resolution
     encoder_quantization_rad: Optional[float] = 2.0 * np.pi / (2**14)
     cartesian_round_decimals: Optional[int] = 4  # 0.1 mm resolution
     joint_pos_noise_std_rad: float = 0.0
     ee_pos_noise_std_m: float = 0.0
-    render_wrist_camera: bool = False
-    camera_width: int = 320
-    camera_height: int = 240
 
 
 @dataclass
@@ -97,33 +78,28 @@ class DomainRandomizationConfig:
     """Per-episode randomization bounds (logged per episode for reproducibility)."""
 
     enabled: bool = True
-    # Select top entry, horizontal entry through the vertical wall, or sample
-    # either layout per seeded episode.
-    insertion_layout: str = "top"  # "top" | "horizontal" | "random"
-    # Location of the vertical wall when horizontal insertion is enabled.
-    wall_position: str = "right"  # "left" | "front" | "right" | "back"
-    hole_xy_range_m: Tuple[float, float] = (0.04, 0.04)     # +/- half-range around nominal
-    hole_yaw_range_rad: float = 0.25                        # +/- rad
+    insertion_layout: str = "horizontal"
+    # wall position
+    wall_position: str = "right"  # left front right or back
+    hole_xy_range_m: Tuple[float, float] = (0.04, 0.04)  # ± nominal position
+    hole_yaw_range_rad: float = 0.25  # ± radians
     peg_start_xy_offset_m: Tuple[float, float] = (0.06, 0.06)
     peg_start_z_offset_m: Tuple[float, float] = (0.06, 0.12)
-    friction_range: Tuple[float, float] = (0.25, 0.75)      # sliding friction coeff
-    clearance_mm_range: Tuple[float, float] = (3.0, 3.0)    # forgiving default; tighten later
-    randomize_lighting: bool = True
+    friction_range: Tuple[float, float] = (0.25, 0.75)  # sliding friction
+    clearance_mm_range: Tuple[float, float] = (3.0, 3.0)  # clearance in mm
     latency_steps_range: Tuple[int, int] = (0, 0)
+    profile: str = "custom"
+    peg_start_tilt_rad: float = 0.0
 
 
 @dataclass
 class SuccessCriteria:
     """Deterministic peg-in-hole insertion success and failure thresholds."""
 
-    insertion_depth_m: float = 0.030       # peg tip >= 30 mm below hole entry
-    max_lateral_error_m: float = 0.005     # <= 5 mm radial offset from hole axis
-    max_tilt_error_rad: float = 0.12       # <= ~7 deg alignment error
-    hold_steps_required: int = 10          # sustain inserted state for 0.2 s at 50 Hz
-    max_episode_steps: int = 1500          # 30 s at 50 Hz
-    max_contact_force_n: float = 40.0      # excessive collision threshold
-    jam_force_threshold_n: float = 15.0    # sustained force with near-zero motion
-    jam_steps_threshold: int = 50          # 1.0 s at 50 Hz
+    max_episode_steps: int = 1500  # 30 seconds at 50 hertz
+    max_contact_force_n: float = 40.0  # collision force limit
+    jam_force_threshold_n: float = 15.0  # force with near zero motion
+    jam_steps_threshold: int = 50  # 1 second at 50 hertz
 
 
 @dataclass
@@ -198,8 +174,10 @@ class ContactState:
     in_contact: bool = False
     num_contacts: int = 0
     peg_hole_contact: bool = False
+    peg_bottom_contact: bool = False  # includes transient inside base contact
     table_collision: bool = False
     total_contact_force_n: float = 0.0
+    peak_contact_force_n: float = 0.0
     wrench_ee: np.ndarray = field(default_factory=lambda: np.zeros(6, dtype=np.float64))
     is_jammed: bool = False
 
@@ -210,24 +188,23 @@ class Observation:
 
     timestamp: float
     step_index: int
-    # End-effector (peg tip / tool frame) in base_link
-    ee_pos: np.ndarray             # shape (3,), meters
-    ee_quat: np.ndarray            # shape (4,), [w, x, y, z]
-    ee_vel_linear: np.ndarray      # shape (3,), m/s
-    ee_vel_angular: np.ndarray     # shape (3,), rad/s
-    # 7-DoF Kinova Gen3 joint state
-    joint_pos: np.ndarray          # shape (7,), rad
-    joint_vel: np.ndarray          # shape (7,), rad/s
-    joint_torque: np.ndarray       # shape (7,), N*m
-    # Task-specific peg & hole state in base_link
-    peg_pos: np.ndarray            # shape (3,), meters (peg tip)
-    peg_quat: np.ndarray           # shape (4,), [w, x, y, z]
-    hole_pos: np.ndarray           # shape (3,), meters (hole entry center)
-    hole_quat: np.ndarray          # shape (4,), [w, x, y, z]
-    peg_to_hole_local: np.ndarray  # shape (3,), [dx, dy, insertion_depth] in hole frame
-    # Contact & optional camera
+    # peg tip in robot base frame
+    ee_pos: np.ndarray  # xyz metres
+    ee_quat: np.ndarray  # w x y z
+    ee_vel_linear: np.ndarray  # xyz m/s
+    ee_vel_angular: np.ndarray  # xyz rad/s
+    # joint state
+    joint_pos: np.ndarray  # joint angles in radians
+    joint_vel: np.ndarray  # joint velocities in rad/s
+    joint_torque: np.ndarray  # joint torques in newton metres
+    # peg and hole in robot base frame
+    peg_pos: np.ndarray  # peg tip in metres
+    peg_quat: np.ndarray  # w x y z
+    hole_pos: np.ndarray  # hole entry in metres
+    hole_quat: np.ndarray  # w x y z
+    peg_to_hole_local: np.ndarray  # dx dy and insertion depth in hole frame
+    # contact state
     contact: ContactState = field(default_factory=ContactState)
-    wrist_rgb: Optional[np.ndarray] = None  # shape (H, W, 3), uint8
 
     def to_flat_dict(self) -> Dict[str, Any]:
         """Serialize numeric fields for dataset logging (HDF5/NPZ/JSON)."""
@@ -249,8 +226,10 @@ class Observation:
             "in_contact": bool(self.contact.in_contact),
             "num_contacts": int(self.contact.num_contacts),
             "peg_hole_contact": bool(self.contact.peg_hole_contact),
+            "peg_bottom_contact": bool(self.contact.peg_bottom_contact),
             "table_collision": bool(self.contact.table_collision),
             "total_contact_force_n": float(self.contact.total_contact_force_n),
+            "peak_contact_force_n": float(self.contact.peak_contact_force_n),
             "wrench_ee": self.contact.wrench_ee.tolist(),
             "is_jammed": bool(self.contact.is_jammed),
         }
@@ -261,7 +240,7 @@ class StepResult:
     """Return object for one control step."""
 
     observation: Observation
-    executed_twist: np.ndarray  # shape (6,) actually applied after safety limits
+    executed_twist: np.ndarray  # executed twist
     status: EpisodeStatus
     done: bool
     info: Dict[str, Any] = field(default_factory=dict)
