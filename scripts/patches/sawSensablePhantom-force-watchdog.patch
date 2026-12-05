@@ -1,0 +1,71 @@
+--- a/core/components/code/mtsSensableHD.cpp
++++ b/core/components/code/mtsSensableHD.cpp
+@@ -17,6 +17,9 @@
+ */
+ 
+ // Sensable headers
++#include <chrono>
++#include <atomic>
++#include <cmath>
+ #include <HD/hd.h>
+ #include <HDU/hduError.h>
+ 
+@@ -42,6 +45,14 @@
+ #include <sawControllers/osaCartesianImpedanceController.h>
+ 
+ CMN_IMPLEMENT_SERVICES_DERIVED_ONEARG(mtsSensableHD, mtsTaskFromCallback, mtsTaskConstructorArg);
++
++// Exported marker lets the project refuse force output with an unpatched driver.
++extern "C" const char * phantom_cf_watchdog_version() { return "100ms-0.8N-v2"; }
++static long long phantom_steady_ns() {
++    return std::chrono::duration_cast<std::chrono::nanoseconds>(
++        std::chrono::steady_clock::now().time_since_epoch()).count();
++}
++
+ 
+ struct mtsSensableHDDriverData {
+     HDSchedulerHandle CallbackHandle;
+@@ -188,6 +199,7 @@
+             m_cf_mode = true;
+             m_ci_mode = false;
+             m_servo_cf = wrench;
++            m_cf_deadline_ns.store(phantom_steady_ns() + 100000000LL);
+         }
+     }
+ 
+@@ -259,6 +271,8 @@
+ 
+     bool m_cp_mode, m_cf_mode, m_ci_mode; // this needs some cleanup, at least using an enum
+     prmForceCartesianSet m_servo_cf;
++    std::atomic<long long> m_cf_deadline_ns{0};
++    double m_cf_force_cap = 0.5;
+     prmPositionCartesianGet m_setpoint_cp;
+     double m_max_force, m_servo_cp_p_gain, m_servo_cp_d_gain, m_servo_cf_viscosity;
+ 
+@@ -327,6 +341,14 @@
+         if (device->m_cf_mode) {
+             force = device->m_servo_cf.Force().Ref<3>();
+             force -= device->m_servo_cf_viscosity * device->m_measured_cv.VelocityLinear();
++            // Expire force in the 1 kHz device callback even if ROS/the viewer dies.
++            if (phantom_steady_ns() > device->m_cf_deadline_ns.load()
++                || !std::isfinite(force[0]) || !std::isfinite(force[1]) || !std::isfinite(force[2])) {
++                force.SetAll(0.0);
++            }
++            const double gentleNorm = force.Norm();
++            if (gentleNorm > device->m_cf_force_cap) { force.Multiply(device->m_cf_force_cap / gentleNorm); }
++
+             forceApplied = true;
+         } else if (device->m_cp_mode) {
+             // very simple PID on position
+@@ -768,6 +790,11 @@
+             device->m_interface->SendStatus(device->m_name + ": device initialized using \""
+                                             + device->m_system_name + "\"");
+         }
++        HDdouble continuousForce = 0.0;
++        hdGetDoublev(HD_NOMINAL_MAX_CONTINUOUS_FORCE, &continuousForce);
++        if (!HD_DEVICE_ERROR(hdGetError()) && std::isfinite(continuousForce) && continuousForce > 0.0) {
++            device->m_cf_force_cap = continuousForce < 0.8 ? continuousForce : 0.8;
++        }
+         device->m_device_available = true;
+         device->m_interface->SendStatus(device->m_name + ": found device model \""
+                                         + hdGetString(HD_DEVICE_MODEL_TYPE) + "\"");

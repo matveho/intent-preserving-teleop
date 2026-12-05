@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run from any directory; supply the ROS workspace used for the SAW import.
+# use the existing ros workspace
 workspace="${1:-$HOME/ros_ws}"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 patch_file="$script_dir/patches/sawSensablePhantom-cisst-1.5.patch"
@@ -29,6 +29,6 @@ else
     echo "Source differs from the tested revision; no patch applied. Inspect local edits before proceeding." >&2
     exit 1
 fi
-# Ignore obsolete ROS 1 packages during colcon discovery and rosdep scanning.
+# skip ros 1 packages
 touch "$phantom_source/core/share/COLCON_IGNORE" "$phantom_source/igtl/COLCON_IGNORE"
 echo "Ready to rebuild. This script does not install packages or run the device."
