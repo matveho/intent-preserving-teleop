@@ -593,6 +593,9 @@ class OperatorPanel:
             dialog.destroy()
         save_button = ttk.Button(dialog, text="Save rating", command=submit, state="disabled")
         save_button.pack(pady=12)
+        ttk.Button(dialog, text="Skip rating", command=lambda: (
+            self.events.put(("evaluation_rating", episode_id, None, "")), dialog.destroy()
+        )).pack()
         dialog.protocol("WM_DELETE_WINDOW", submit)
 
     # close the controls window

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import subprocess
 import sys
@@ -21,7 +22,34 @@ CONDITIONS = ("direct", "aggressive")
 
 def _json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf8")
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", encoding="utf8") as stream:
+        stream.write(json.dumps(value, indent=2) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
+# finished attempts indexed by their original trial number
+def saved_trials(directory):
+    saved = {}
+    for path in sorted((Path(directory) / "episodes").glob("*.jsonl")):
+        try:
+            metadata, _, _ = read_episode(path)
+        except (OSError, ValueError, KeyError):
+            continue
+        trial = metadata.get("evaluation", {}).get("trial")
+        if trial and not (path.parent / "excluded" / f"{path.stem}.json").exists():
+            saved[trial] = metadata
+    return saved
+
+
+# an interrupted rating is treated as missing
+def read_rating(directory, episode_id):
+    try:
+        return json.loads((Path(directory) / "ratings" / f"{episode_id}.json").read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def create_protocol(directory: Path, operator: str, trials: int, seed: int | None = None):
@@ -64,6 +92,7 @@ def make_report(directory: Path, output_directory: Path | None = None):
     directory = Path(directory)
     output_directory = Path(output_directory) if output_directory else ROOT / "report" / "evaluation" / directory.name
     groups = defaultdict(list)
+    excluded = []
     for path in sorted((directory / "episodes").glob("*.jsonl")):
         try:
             metadata, rows, footer = read_episode(path)
@@ -74,8 +103,12 @@ def make_report(directory: Path, output_directory: Path | None = None):
         if condition not in CONDITIONS:
             continue
         validation = validate_episode(path)
-        rating_path = directory / "ratings" / f"{metadata['episode_id']}.json"
-        rating = json.loads(rating_path.read_text(encoding="utf8")) if rating_path.exists() else {}
+        if validation["excluded"]:
+            annotation = json.loads((path.parent / "excluded" / f"{path.stem}.json").read_text(encoding="utf8"))
+            excluded.append({"episode_id": metadata["episode_id"], "trial": evaluation.get("trial"),
+                             "condition": condition, "outcome": footer["outcome"], "reason": annotation["reason"]})
+            continue
+        rating = read_rating(directory, metadata["episode_id"])
         elapsed = (max(0.0, rows[-1]["monotonic_time"] - rows[0]["monotonic_time"])
                    if rows else None)
         final = rows[-1]["next_observation"] if rows else None
@@ -117,6 +150,7 @@ def make_report(directory: Path, output_directory: Path | None = None):
         "limitation": "Small pilot; descriptive results only, not a conclusive statistical comparison.",
         "conditions": summary,
         "trials": [trial for condition in CONDITIONS for trial in groups[condition]],
+        "excluded_trials": excluded,
     }
     _json(output_directory / "report.json", report)
     lines = [
@@ -138,6 +172,10 @@ def make_report(directory: Path, output_directory: Path | None = None):
         cells = [trial["trial"] or "—", trial["condition"], trial["episode_id"], trial["outcome"],
                  trial["completion_time_s"], trial["final_position_error_m"], trial["ease_rating"], note]
         lines.append("| " + " | ".join(str(value) if value is not None else "—" for value in cells) + " |")
+    if excluded:
+        lines.extend(["", "## Excluded attempts", ""])
+        for trial in excluded:
+            lines.append(f"- Trial {trial['trial']} ({trial['episode_id']}): {trial['outcome']}; {trial['reason']}")
     (output_directory / "report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
     return report
 
@@ -152,6 +190,9 @@ def main(argv=None):
         command.add_argument("--seed", type=int)
         command.add_argument("--directory", type=Path)
         command.add_argument("--force-feedback", action="store_true")
+    resume_parser = sub.add_parser("resume", help="Continue unfinished trials in an existing run")
+    resume_parser.add_argument("directory", type=Path)
+    resume_parser.add_argument("--force-feedback", action="store_true")
     report_parser = sub.add_parser("report", help="Summarize recorded evaluation trials")
     report_parser.add_argument("directory", type=Path)
     report_parser.add_argument("--output", type=Path,
@@ -171,10 +212,18 @@ def main(argv=None):
         f"{args.command}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     )
     directory = directory.resolve()
-    directory.mkdir(parents=True, exist_ok=False)
-    protocol = create_protocol(directory, args.operator, args.trials, args.seed)
+    if args.command == "resume":
+        protocol = json.loads((directory / "protocol.json").read_text(encoding="utf8"))
+        saved = saved_trials(directory)
+        remaining = [i for i in range(1, len(protocol["trial_order"]) + 1) if i not in saved]
+        print(f"Saved {len(saved)}/{len(protocol['trial_order'])} trials; {len(remaining)} remaining.", flush=True)
+        if saved:
+            args.force_feedback |= saved[max(saved)]["teleop_settings"].get("force_feedback", False)
+    else:
+        directory.mkdir(parents=True, exist_ok=False)
+        create_protocol(directory, args.operator, args.trials, args.seed)
+        print(f"Prepared {args.trials} trials in randomized, paired configurations.", flush=True)
     print(f"Evaluation folder: {directory}", flush=True)
-    print(f"Prepared {args.trials} trials in randomized, paired configurations.", flush=True)
     command = [sys.executable, str(ROOT / "run_project.py"),
                "--evaluation-protocol", str(directory / "protocol.json")]
     if args.force_feedback:

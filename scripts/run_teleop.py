@@ -106,11 +106,18 @@ def main():
     args = parser.parse_args()
     evaluation_protocol = None
     evaluation_index = 0
+    evaluation_saved, evaluation_remaining, evaluation_ratings = {}, [], []
     if args.evaluation_protocol:
         import json
+        from intent_preserving_teleop.evaluation import read_rating, saved_trials
         evaluation_protocol = json.loads(args.evaluation_protocol.read_text(encoding="utf8"))
         if not evaluation_protocol.get("trial_order"):
             parser.error("Evaluation protocol has no trial conditions")
+        evaluation_saved = saved_trials(args.evaluation_protocol.parent)
+        evaluation_remaining = [i for i in range(1, len(evaluation_protocol["trial_order"]) + 1)
+                                if i not in evaluation_saved]
+        evaluation_ratings = [meta["episode_id"] for meta in evaluation_saved.values()
+                              if not read_rating(args.evaluation_protocol.parent, meta["episode_id"])]
     policy = shared = SharedControl(root)
     workspace = "test"
     # keep demonstrations separate from assisted trials
@@ -141,6 +148,13 @@ def main():
     node = PhantomInput("arm", events)
     feedback = HapticFeedback(node, "arm") if args.force_feedback else None
     feedback_enabled, feedback_force = bool(feedback), 0.8
+    if evaluation_saved:
+        settings = evaluation_saved[max(evaluation_saved)]["teleop_settings"]
+        mapper.precision, mapper.auto_precision = settings["precision"], settings["auto_precision"]
+        mapper.current_gain = 0.2 if mapper.precision else 1.0
+        feedback_force = settings.get("feedback_limit_n", 0.8)
+        if feedback:
+            feedback.strength = feedback_force / 0.8
     reposition = failure_preview = False
     last_key_events = {}
 
@@ -219,7 +233,10 @@ def main():
                     if len(event) == 4 and event[0] == "evaluation_rating":
                         from intent_preserving_teleop.evaluation import rate_trial
                         _, episode_id, rating, comment = event
-                        rate_trial(args.evaluation_protocol.parent, episode_id, rating, comment)
+                        if rating is not None:
+                            rate_trial(args.evaluation_protocol.parent, episode_id, rating, comment)
+                        if episode_id in evaluation_ratings:
+                            evaluation_ratings.remove(episode_id)
                         continue
                     name, value = event
                     if name == "workspace":
@@ -310,6 +327,10 @@ def main():
                 elif event == 80 and fresh(sample):
                     mapper.reanchor(sample, obs, not mapper.precision)
                 elif event in (78, 82):
+                    if evaluation_protocol and evaluation_ratings:
+                        continue
+                    if evaluation_protocol and not evaluation_index:
+                        event = 78
                     failure_preview = False
                     policy.reset()
                     policy.fault = ""
@@ -323,10 +344,10 @@ def main():
                     if event == 78 and not evaluation_protocol:
                         seed = session.next_seed(seed)
                     if evaluation_protocol and workspace == "test" and event == 78:
-                        if evaluation_index >= len(evaluation_protocol["trial_order"]):
+                        if not evaluation_remaining:
                             session.message = "Evaluation complete. Close the app or use Report mode."
                             continue
-                        evaluation_index += 1
+                        evaluation_index = evaluation_remaining.pop(0)
                         trial = evaluation_protocol["trial_order"][evaluation_index - 1]
                         condition, seed = trial["condition"], trial["seed"]
                         config.seed = seed
@@ -413,8 +434,9 @@ def main():
                 wall_position=config.domain_randomization.wall_position,
                 shared=shared.telemetry if shared else None, workspace=workspace,
                 evaluation=bool(evaluation_protocol),
-                evaluation_prompt=(session.last_path.stem if evaluation_protocol and session.last_path else None),
-                evaluation_complete=bool(evaluation_protocol and evaluation_index >= len(evaluation_protocol["trial_order"]) and not session.writer),
+                evaluation_prompt=(evaluation_ratings[0] if evaluation_ratings else
+                                   session.last_path.stem if evaluation_protocol and session.last_path else None),
+                evaluation_complete=bool(evaluation_protocol and not evaluation_remaining and not session.writer),
             )
             # maintain the control rate without catch up bursts
             next_tick = max(next_tick + config.control_limits.control_dt, time.monotonic())
