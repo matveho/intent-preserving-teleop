@@ -1,4 +1,4 @@
-# Python
+# python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -9,7 +9,7 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Virtual environments
+# virtual environments
 .venv/
 venv/
 env/
@@ -17,28 +17,29 @@ ENV/
 .conda/
 *.egg-info/
 
-# Environment / secrets
+# environment and secrets
 .env
 .env.*
 !.env.example
 
-# IDE / OS
-.vscode/
+# ide and os
+.vscode/*
+!.vscode/launch.json
 .idea/
 .DS_Store
 Thumbs.db
 
-# Jupyter
+# jupyter
 .ipynb_checkpoints/
 
-# Logs / temporary files
+# logs and temporary files
 *.log
 logs/
 tmp/
 temp/
 .cache/
 
-# Training outputs
+# training outputs
 checkpoints/
 models/
 runs/
@@ -51,7 +52,7 @@ artifacts/
 *.pt
 *.onnx
 
-# Demonstration / experiment data
+# demonstration and experiment data
 data/
 datasets/
 demonstrations/
@@ -59,32 +60,32 @@ trajectories/
 recordings/
 experiments/
 
-# Videos / large media
+# videos and large media
 *.mp4
 *.mov
 *.avi
 *.mkv
 *.gif
 
-# MuJoCo / simulation generated files
+# mujoco and simulation generated files
 mujoco_logs/
 sim_outputs/
 simulation_outputs/
 
-# Build / packaging
+# build and packaging
 build/
 dist/
 *.so
 *.dll
 *.dylib
 
-# Local configuration
+# local configuration
 config.local.*
 *.local.yaml
 *.local.yml
 *.local.json
 
-# ROS
+# ros
 build
 install
 log
