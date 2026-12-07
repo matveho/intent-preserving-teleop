@@ -61,7 +61,8 @@ class CollectionSession:
     def start(self, env):
         if self.writer:
             return False
-        assisted = "shared_autonomy" in self.teleop_settings
+        shared_settings = self.teleop_settings.get("shared_autonomy", {})
+        assisted = bool(shared_settings.get("initially_enabled", "shared_autonomy" in self.teleop_settings))
         if self.phase == "demonstration" and assisted:
             self.outcome, self.message = "blocked", "Demonstrations require direct control."
             return False
@@ -71,7 +72,9 @@ class CollectionSession:
             assistance="policy" if assisted else "none",
             seed=env.config.seed, config=asdict(env.config), episode_params=env.episode_params,
             realtime=True, revision=self.revision, trial_limit_s=self.trial_limit_s,
-            teleop_settings=self.teleop_settings.copy()))
+            teleop_settings=self.teleop_settings.copy(),
+            **({"evaluation": self.teleop_settings["evaluation"]}
+               if "evaluation" in self.teleop_settings else {})))
         self.started_at = time.monotonic()
         self.outcome, self.outcome_detail, self.message = "recording", "", ""
         return True

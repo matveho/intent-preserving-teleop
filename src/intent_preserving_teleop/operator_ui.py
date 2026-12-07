@@ -203,6 +203,7 @@ def _display_worker(frames, events, stop, health, haptics):
                     controls["wall_position"],
                     shared=controls.get("shared"),
                     workspace=controls.get("workspace"),
+                    evaluation=controls.get("evaluation", False),
                 )
             if views is None:
                 views = AlignmentViews(env, panel.window)
@@ -343,11 +344,12 @@ def result_style(session):
 class OperatorPanel:
     # build training testing and control tabs
     def __init__(self, events, session, haptics=False, profile="varied", wall_position="right",
-                 shared=None, workspace="test"):
+                 shared=None, workspace="test", evaluation=False):
         import tkinter as tk
         from tkinter import ttk
 
         self.events, self.workspace, self.recording = events, workspace, False
+        self.evaluation, self.last_rating_prompt = evaluation, None
         self.window = tk.Tk()
         self.window.title("Project PHANTOM")
         self.window.geometry("460x780+20+50")
@@ -388,13 +390,16 @@ class OperatorPanel:
         testing = ttk.Frame(self.tabs, padding=8)
         self.workspaces["test"] = testing
         self.tabs.add(testing, text="Testing")
+        if evaluation:
+            self.tabs.tab(training, state="hidden")
         self.tabs.select(self.workspaces[workspace])
-        ttk.Checkbutton(testing, text="Assist [B]", variable=self.assistance,
-            command=lambda: events.put(("assistance", self.assistance.get()))).pack(anchor="w")
+        self.assist_control = ttk.Checkbutton(testing, text="Assist [B]", variable=self.assistance,
+            command=lambda: events.put(("assistance", self.assistance.get())))
+        self.assist_control.pack(anchor="w")
         options = ttk.Frame(testing)
         options.pack(fill="x", pady=5)
         options.columnconfigure(1, weight=1)
-        self.selector(options, "Blending", self.blending, tuple(self.blending_modes),
+        self.blending_selector = self.selector(options, "Blending", self.blending, tuple(self.blending_modes),
                       "blending", 0, self.blending_modes)
         weight = ttk.Frame(testing)
         weight.pack(fill="x")
@@ -402,7 +407,13 @@ class OperatorPanel:
             variable=self.assistance_weight, orient="horizontal", label="Weight",
             command=lambda value: events.put(("assistance_weight", float(value))), highlightthickness=0)
         self.assistance_scale.pack(fill="x")
-        ttk.Label(testing, textvariable=self.assistance_status).pack(anchor="w", pady=5)
+        self.assistance_status_label = ttk.Label(testing, textvariable=self.assistance_status)
+        self.assistance_status_label.pack(anchor="w", pady=5)
+        if evaluation:
+            self.assist_control.pack_forget()
+            options.pack_forget()
+            weight.pack_forget()
+            self.assistance_status_label.pack_forget()
         self.tabs.add(controls, text="Controls")
         self.alignments = []
         for page in self.workspaces.values():
@@ -491,7 +502,8 @@ class OperatorPanel:
     # refresh controls and alignment indicators at 10 hz
     def update(self, obs, session, precision, seed, reposition=False, feedback=False,
                auto_precision=True, profile="varied",
-               wall_position="right", shared=None, workspace="test"):
+               wall_position="right", shared=None, workspace="test", evaluation=False,
+               evaluation_prompt=None, evaluation_complete=False):
         now = time.monotonic()
         if now - self.last_update < 0.1:
             return
@@ -506,13 +518,22 @@ class OperatorPanel:
         title, color = result_style(session)
         self.banner.configure(text=title, bg=color)
         self.recording = bool(session.writer)
-        self.state.set((f"{session.remaining_s:04.1f} s  |  " if self.recording else "") + f"Seed {seed}")
+        if evaluation:
+            self.state.set("Evaluation complete — close the app to finish" if evaluation_complete else
+                           f"{session.remaining_s:04.1f} s" if self.recording else "Ready — press Start")
+        else:
+            self.state.set((f"{session.remaining_s:04.1f} s  |  " if self.recording else "") + f"Seed {seed}")
         self.error.set(session.message if session.outcome in ("blocked", "invalid") else
                        session.outcome_detail.split(". ")[0] if session.outcome == "failure" else "")
+        if evaluation and evaluation_prompt and evaluation_prompt != self.last_rating_prompt:
+            self.last_rating_prompt = evaluation_prompt
+            self._ask_ease_rating(evaluation_prompt)
         if workspace != self.workspace:
             self.workspace = workspace
             self.tabs.select(self.workspaces[workspace])
         for name, page in self.workspaces.items():
+            if evaluation and name == "train":
+                continue
             self.tabs.tab(page, state="disabled" if self.recording and name != workspace else "normal")
         x, y = np.clip(np.array([-m["offset_y_m"], -m["offset_x_m"]]) * 2500, -52, 52) + 65
         aligned = m["lateral_error_m"] < 0.003 and m["tilt_error_rad"] < 0.12
@@ -542,6 +563,29 @@ class OperatorPanel:
             self.assistance_status.set(f"Effective weight: {shared['alpha']:.0%}")
         self.progress.set(f"Demonstrations: {session.progress.get('successes', 0)}" if shared is None else "")
         self.window.update()
+
+    # ask the operator for a short ease-of-use rating after a recorded attempt
+    def _ask_ease_rating(self, episode_id):
+        import tkinter as tk
+        from tkinter import ttk
+
+        dialog = tk.Toplevel(self.window)
+        dialog.title("Trial feedback")
+        dialog.transient(self.window)
+        dialog.geometry("380x250")
+        ttk.Label(dialog, text="How easy was that attempt?", font=("Sans", 12, "bold")).pack(pady=(16, 4))
+        ttk.Label(dialog, text="1 = very difficult     5 = very easy").pack()
+        rating = tk.IntVar(value=3)
+        ttk.Scale(dialog, from_=1, to=5, variable=rating, orient="horizontal").pack(fill="x", padx=28, pady=12)
+        comment = tk.StringVar()
+        ttk.Label(dialog, text="Optional comment").pack(anchor="w", padx=24)
+        ttk.Entry(dialog, textvariable=comment).pack(fill="x", padx=24, pady=5)
+        def submit():
+            value = max(1, min(5, int(round(rating.get()))))
+            self.events.put(("evaluation_rating", episode_id, value, comment.get()))
+            dialog.destroy()
+        ttk.Button(dialog, text="Save rating", command=submit).pack(pady=12)
+        dialog.protocol("WM_DELETE_WINDOW", submit)
 
     # close the controls window
     def close(self):

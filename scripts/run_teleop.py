@@ -102,12 +102,20 @@ def main():
     parser.add_argument("--operator", default=os.environ.get("USER", "operator"))
     parser.add_argument("--episodes-dir", type=Path, default=root / "data/episodes")
     parser.add_argument("--force-feedback", action="store_true", help="Enable the patched driver feedback")
+    parser.add_argument("--evaluation-protocol", type=Path, help="Run conditions from an evaluation protocol")
     args = parser.parse_args()
+    evaluation_protocol = None
+    evaluation_index = 0
+    if args.evaluation_protocol:
+        import json
+        evaluation_protocol = json.loads(args.evaluation_protocol.read_text(encoding="utf8"))
+        if not evaluation_protocol.get("trial_order"):
+            parser.error("Evaluation protocol has no trial conditions")
     policy = shared = SharedControl(root)
     workspace = "test"
     # keep demonstrations separate from assisted trials
     sessions = {
-        "test": CollectionSession(root / "data/shared_autonomy/pilot/episodes", args.operator, "practice", root),
+        "test": CollectionSession(args.episodes_dir if evaluation_protocol else root / "data/shared_autonomy/pilot/episodes", args.operator, "evaluation" if evaluation_protocol else "practice", root),
         "train": CollectionSession(args.episodes_dir, args.operator, "demonstration", root),
     }
     setups = {}
@@ -143,6 +151,13 @@ def main():
             mapping="wall-v1", force_feedback=feedback_enabled, feedback_limit_n=feedback_force,
             **({"shared_autonomy": shared.metadata()} if shared else {}),
         )
+        if evaluation_protocol and workspace == "test" and evaluation_index:
+            trial = evaluation_protocol["trial_order"][evaluation_index - 1]
+            session.teleop_settings["evaluation"] = {
+                "condition": trial["condition"], "trial": evaluation_index,
+                "pair": trial["pair"],
+                "protocol": args.evaluation_protocol.name,
+            }
 
     # check the pose age
     def fresh(sample):
@@ -201,6 +216,11 @@ def main():
                 if event == "quit":
                     raise KeyboardInterrupt
                 if isinstance(event, tuple):
+                    if len(event) == 4 and event[0] == "evaluation_rating":
+                        from intent_preserving_teleop.evaluation import rate_trial
+                        _, episode_id, rating, comment = event
+                        rate_trial(args.evaluation_protocol.parent, episode_id, rating, comment)
+                        continue
                     name, value = event
                     if name == "workspace":
                         if value == workspace:
@@ -265,7 +285,7 @@ def main():
                     last_key_events[event] = event_time
                 if event in (49, 50, 51, 52, 53, 54):
                     display.select_camera(("overview", "alignment", "diagonal", "front", "wrist", "side")[event - 49])
-                elif event == 66 and shared:
+                elif event == 66 and shared and not evaluation_protocol:
                     events.put(("assistance", not shared.enabled))
                 elif event == 72 and feedback:
                     feedback_enabled = not feedback_enabled
@@ -300,9 +320,21 @@ def main():
                     if not fresh(sample):
                         session.outcome, session.message = "blocked", "Waiting for a valid PHANToM pose."
                         continue
-                    if event == 78:
+                    if event == 78 and not evaluation_protocol:
                         seed = session.next_seed(seed)
+                    if evaluation_protocol and workspace == "test" and event == 78:
+                        if evaluation_index >= len(evaluation_protocol["trial_order"]):
+                            session.message = "Evaluation complete. Close the app or use Report mode."
+                            continue
+                        evaluation_index += 1
+                        trial = evaluation_protocol["trial_order"][evaluation_index - 1]
+                        condition, seed = trial["condition"], trial["seed"]
+                        config.seed = seed
+                        shared.enabled = condition == "aggressive"
+                        shared.blending = "proximity"
+                        shared.fault = ""
                     reset_trial()
+                    configure_session()
                     session.start(env)
                 elif event == 88:
                     failure_preview = False
@@ -380,6 +412,9 @@ def main():
                 profile=config.domain_randomization.profile,
                 wall_position=config.domain_randomization.wall_position,
                 shared=shared.telemetry if shared else None, workspace=workspace,
+                evaluation=bool(evaluation_protocol),
+                evaluation_prompt=(session.last_path.stem if evaluation_protocol and session.last_path else None),
+                evaluation_complete=bool(evaluation_protocol and evaluation_index >= len(evaluation_protocol["trial_order"]) and not session.writer),
             )
             # maintain the control rate without catch up bursts
             next_tick = max(next_tick + config.control_limits.control_dt, time.monotonic())
