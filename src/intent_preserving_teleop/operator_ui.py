@@ -572,19 +572,27 @@ class OperatorPanel:
         dialog = tk.Toplevel(self.window)
         dialog.title("Trial feedback")
         dialog.transient(self.window)
-        dialog.geometry("380x250")
+        dialog.geometry("620x250")
         ttk.Label(dialog, text="How easy was that attempt?", font=("Sans", 12, "bold")).pack(pady=(16, 4))
-        ttk.Label(dialog, text="1 = very difficult     5 = very easy").pack()
-        rating = tk.IntVar(value=3)
-        ttk.Scale(dialog, from_=1, to=5, variable=rating, orient="horizontal").pack(fill="x", padx=28, pady=12)
+        rating = tk.IntVar(value=0)
+        choices = ttk.Frame(dialog)
+        choices.pack(fill="x", padx=12, pady=12)
+        labels = ("1\nVery difficult", "2\nDifficult", "3\nNeutral", "4\nEasy", "5\nVery easy")
+        for value, label in enumerate(labels, start=1):
+            ttk.Radiobutton(choices, text=label, value=value, variable=rating,
+                            style="Toolbutton", command=lambda: save_button.state(["!disabled"])
+                            ).grid(row=0, column=value - 1, sticky="ew", padx=3)
+            choices.columnconfigure(value - 1, weight=1)
         comment = tk.StringVar()
         ttk.Label(dialog, text="Optional comment").pack(anchor="w", padx=24)
         ttk.Entry(dialog, textvariable=comment).pack(fill="x", padx=24, pady=5)
         def submit():
-            value = max(1, min(5, int(round(rating.get()))))
-            self.events.put(("evaluation_rating", episode_id, value, comment.get()))
+            if rating.get() not in range(1, 6):
+                return
+            self.events.put(("evaluation_rating", episode_id, rating.get(), comment.get()))
             dialog.destroy()
-        ttk.Button(dialog, text="Save rating", command=submit).pack(pady=12)
+        save_button = ttk.Button(dialog, text="Save rating", command=submit, state="disabled")
+        save_button.pack(pady=12)
         dialog.protocol("WM_DELETE_WINDOW", submit)
 
     # close the controls window
