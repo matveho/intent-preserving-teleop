@@ -60,8 +60,9 @@ def rate_trial(directory: Path, episode_id: str, rating: int, comment: str = "")
     })
 
 
-def make_report(directory: Path):
+def make_report(directory: Path, output_directory: Path | None = None):
     directory = Path(directory)
+    output_directory = Path(output_directory) if output_directory else ROOT / "report" / "evaluation" / directory.name
     groups = defaultdict(list)
     for path in sorted((directory / "episodes").glob("*.jsonl")):
         try:
@@ -117,7 +118,7 @@ def make_report(directory: Path):
         "conditions": summary,
         "trials": [trial for condition in CONDITIONS for trial in groups[condition]],
     }
-    _json(directory / "report.json", report)
+    _json(output_directory / "report.json", report)
     lines = [
         "# Teleoperation evaluation report", "",
         "| Condition | Trials | Successes | Failures / interruptions | Error rate | Mean time (s) | Mean final error (m) | Mean ease (1–5) |",
@@ -137,7 +138,7 @@ def make_report(directory: Path):
         cells = [trial["trial"] or "—", trial["condition"], trial["episode_id"], trial["outcome"],
                  trial["completion_time_s"], trial["final_position_error_m"], trial["ease_rating"], note]
         lines.append("| " + " | ".join(str(value) if value is not None else "—" for value in cells) + " |")
-    (directory / "report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+    (output_directory / "report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
     return report
 
 
@@ -153,12 +154,15 @@ def main(argv=None):
         command.add_argument("--force-feedback", action="store_true")
     report_parser = sub.add_parser("report", help="Summarize recorded evaluation trials")
     report_parser.add_argument("directory", type=Path)
+    report_parser.add_argument("--output", type=Path,
+                               help="Report destination (default: report/evaluation/<run-folder>)")
     args = parser.parse_args(argv)
 
     if args.command == "report":
-        report = make_report(args.directory)
+        report = make_report(args.directory, args.output)
         print(json.dumps(report["conditions"], indent=2))
-        print(f"Reports: {args.directory / 'report.md'} and {args.directory / 'report.json'}")
+        output = args.output or ROOT / "report" / "evaluation" / args.directory.name
+        print(f"Reports: {output / 'report.md'} and {output / 'report.json'}")
         return 0
 
     if args.command == "practice" and args.trials > 2:
