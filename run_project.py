@@ -3,6 +3,7 @@
 """Start Project PHANTOM, its device driver and the unified collection/testing UI."""
 
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -33,6 +34,8 @@ def relay_driver_output(stream):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check setup without opening windows.")
+    parser.add_argument("--evaluation-protocol", type=Path, help="Run a prepared evaluation.")
+    parser.add_argument("--force-feedback", action="store_true", help="Enable feedback during evaluation.")
     args = parser.parse_args()
     ros_setup = Path("/opt/ros/jazzy/setup.bash")
     overlay = WORKSPACE / "install/setup.bash"
@@ -70,7 +73,7 @@ def main():
         cwd=logs,
         capture_output=True,
     )
-    force_feedback = force_check.returncode == 0
+    force_feedback = force_check.returncode == 0 and (not args.evaluation_protocol or args.force_feedback)
     devices = [
         p.parent
         for p in Path("/sys/bus/firewire/devices").glob("fw*/vendor")
@@ -96,6 +99,8 @@ def main():
             command = (proc / "cmdline").read_bytes().split(b"\0")
             name = Path(os.fsdecode(command[0])).name
             if not args.check and str(ROOT / "scripts/run_teleop.py").encode() in command:
+                if args.evaluation_protocol:
+                    raise RuntimeError("Close the current project window before starting evaluation.")
                 print("Project is already running; bringing MuJoCo forward.", flush=True)
                 subprocess.run(
                     [str(python), "-c", "import sys; sys.path.insert(0, sys.argv[1]); from intent_preserving_teleop.operator_ui import foreground_viewer; foreground_viewer()", str(ROOT / "src")],
@@ -190,6 +195,12 @@ def main():
             str(python),
             str(ROOT / "scripts/run_teleop.py"),
         ]
+        if args.evaluation_protocol:
+            protocol = args.evaluation_protocol.resolve()
+            operator = json.loads(protocol.read_text(encoding="utf8"))["operator"]
+            viewer_command += ["--evaluation-protocol", str(protocol),
+                               "--episodes-dir", str(protocol.parent / "episodes"),
+                               "--operator", operator]
         if force_feedback:
             viewer_command += ["--force-feedback"]
         children.append(subprocess.Popen(viewer_command, env=env, cwd=logs, start_new_session=True))

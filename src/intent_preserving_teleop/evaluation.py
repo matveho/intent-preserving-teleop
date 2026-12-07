@@ -169,17 +169,16 @@ def main(argv=None):
     directory = directory.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     protocol = create_protocol(directory, args.operator, args.trials, args.seed)
-    print(f"Evaluation folder: {directory}")
-    print(f"Prepared {args.trials} trials in randomized, paired configurations.")
-    command = [sys.executable, str(ROOT / "scripts" / "run_teleop.py"),
-               "--evaluation-protocol", str(directory / "protocol.json"),
-               "--episodes-dir", str(directory / "episodes"), "--operator", args.operator]
+    print(f"Evaluation folder: {directory}", flush=True)
+    print(f"Prepared {args.trials} trials in randomized, paired configurations.", flush=True)
+    command = [sys.executable, str(ROOT / "run_project.py"),
+               "--evaluation-protocol", str(directory / "protocol.json")]
     if args.force_feedback:
         command.append("--force-feedback")
     try:
         return subprocess.call(command, cwd=ROOT)
     finally:
-        print(f"To summarize later: python {ROOT / 'src/intent_preserving_teleop/evaluation.py'} report {directory}")
+        print(f"To summarize later: {sys.executable} {ROOT / 'src/intent_preserving_teleop/evaluation.py'} report {directory}")
 
 
 if __name__ == "__main__":
