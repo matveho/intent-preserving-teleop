@@ -1,0 +1,1099 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlength{\emergencystretch}{2em}
+
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\clip}{clip}
+
+\title{
+    Intent-Preserving Learned Policy Arbitration for Contact-Rich Manipulation under Teleoperation
+}
+\author{
+    Matvey Okoneshnikov
+    \and Dominik Vrbanek
+    \and Graeme Aniskowicz
+}
+\date{CMPUT 312 Final Project\\December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We developed a PHANToM teleoperation and imitation-learning pipeline
+for peg insertion using a simulated Kinova Gen3 in MuJoCo; the
+system combines Cartesian control, contact feedback, demonstration
+logging, action-chunk prediction, and reproducible evaluation under
+randomized task conditions. Human-trained policies use 40 (at the moment!) successful
+wall-insertion demonstrations for training and 10 for validation;
+we compare Action Chunking with Transformers (ACT), a chunked
+multilayer perceptron (MLP), and ensembles of these models against
+policies trained on synthetic trajectories and a geometric
+controller. Across 100 previously unseen routine wall-insertion
+configurations, the human-trained MLP and mixed ACT--MLP ensemble
+each completed all trials, while their recovery success rates were
+21/26 and 22/26, respectively; an ACT model trained on synthetic
+routine and recovery trajectories completed 100/100 routine trials
+and 26/26 recoveries. Additional experiments varied clearance,
+latency, observation noise, target placement, and initial
+misalignment; larger offsets and difficult contact states exposed
+limitations that were not apparent from routine success rates.
+Ensemble disagreement also failed to provide reliable early warning
+for the selected human-trained ensemble. These results characterize
+autonomous wall-insertion policies within the simulator and provide
+a basis for assessing their suitability as assistance policies in
+a teleoperation system.
+\end{abstract}
+
+
+\section{Introduction}
+
+Peg insertion requires the robot to control position and orientation
+while interacting with a constrained opening; a command that is
+appropriate during free-space approach can become ineffective or
+produce excessive contact force once the peg reaches the target.
+Direct teleoperation allows the operator to choose how to approach
+the task, but precision depends on the input mapping, available
+camera views, device workspace, and the operator's ability to
+separate translation from unintended wrist rotation.
+
+Our project investigates learned manipulation policies within this
+setting; the PHANToM provides the demonstration interface, MuJoCo
+provides the robot and contact dynamics, and the learning pipeline
+maps recent task observations to Cartesian motion commands. The
+broader motivation is intent-preserving assistance, expressed by
+the arbitration formulation
+\begin{equation}
+    \mathbf{u}_{\mathrm{cmd}}
+    =
+    (1-\alpha)\mathbf{u}_{\mathrm{human}}
+    +
+    \alpha\mathbf{u}_{\mathrm{policy}},
+    \qquad 0 \leq \alpha < 1;
+    \label{eq:arbitration}
+\end{equation}
+the experiments in this report examine the policy component through
+autonomous simulation rollouts, including its behavior when the
+initial state resembles a partially completed or unsuccessful
+human attempt.
+
+We focus on wall insertion because the available wall
+demonstrations support an episode-level training and validation
+split; the floor demonstrations are not included in the reported
+learning experiments. We evaluate both routine completion and
+recovery, compare learned policies with a geometric reference, and
+examine whether ensemble disagreement provides useful information
+about impending failures; this makes it possible to distinguish
+successful reproduction of familiar task structure from robustness
+to states that are poorly represented in the demonstrations.
+
+
+\section{Related Work}
+
+Related work here. Cite from proposal.
+
+\section{Simulation and Cartesian Control}
+
+\subsection{Robot and insertion geometry}
+
+The environment uses a seven-joint Kinova Gen3 model in MuJoCo
+\cite{todorov2012mujoco}, with a cylindrical peg attached to the
+end effector; the peg has a radius of 12 mm and a length of 80 mm,
+and the target has a nominal depth of 45 mm. The opening is
+constructed from eight box-shaped walls and a bottom plate,
+producing an octagonal approximation to a circular hole; its
+configured clearance is the difference between the peg radius and
+the opening's inner apothem, rather than a diametral clearance.
+
+The physics timestep is 2 ms, while the controller runs at 50 Hz;
+each Cartesian command therefore advances the simulator through
+10 physics substeps. MuJoCo uses the \texttt{implicitfast}
+integrator; the insertion-wall contact parameters are
+\texttt{solref = 0.005 1.0},
+\texttt{solimp = 0.95 0.99 0.001}, and
+\texttt{condim = 4}, with sliding friction sampled per episode.
+These parameters define the contact model used for the experiments;
+they are not estimates obtained by identifying the dynamics of a
+physical peg and fixture.
+
+The environment exposes a common Cartesian command
+\begin{equation}
+    \mathbf{u}
+    =
+    \begin{bmatrix}
+        \mathbf{v}\\
+        \boldsymbol{\omega}
+    \end{bmatrix}
+    \in \mathbb{R}^{6},
+\end{equation}
+where $\mathbf{v}$ is measured in m/s and
+$\boldsymbol{\omega}$ in rad/s. Commands are expressed in the
+robot base frame; observations include the end-effector and target
+poses, joint positions and velocities, contact measurements,
+simulation timestamps, and control-step indices.
+
+\subsection{Velocity control and inverse kinematics}
+
+Translation and rotation are bounded by their vector norms;
+the maximum linear and angular speeds are 0.25 m/s and 0.8 rad/s,
+while the corresponding acceleration limits are 1 m/s$^{2}$ and
+3 rad/s$^{2}$. For translation, the acceleration limiter applies
+\begin{equation}
+    \Delta\mathbf{v}_t
+    =
+    \mathbf{v}_t^{\mathrm{requested}}-\mathbf{v}_{t-1},
+    \qquad
+    \mathbf{v}_t
+    =
+    \mathbf{v}_{t-1}
+    +
+    \Delta\mathbf{v}_t
+    \min\left(
+        1,
+        \frac{a_{\max}\Delta t}
+             {\|\Delta\mathbf{v}_t\|}
+    \right),
+\end{equation}
+with a zero increment handled directly; angular acceleration is
+limited in the same way. Configured command delay is represented
+by a queue of previous commands, allowing latency to be varied
+without changing the control timestep.
+
+We obtain the translational and rotational peg-tip Jacobians from
+MuJoCo and stack them into
+$J\in\mathbb{R}^{6\times7}$; joint velocities are computed using
+damped least-squares inverse kinematics \cite{wampler1986dls},
+\begin{equation}
+    J_{\lambda}^{\#}
+    =
+    J^{T}\left(JJ^{T}+\lambda^{2}I_6\right)^{-1},
+    \qquad
+    \dot{\mathbf{q}}
+    =
+    J_{\lambda}^{\#}\mathbf{u},
+    \qquad
+    \lambda=0.04.
+    \label{eq:dls}
+\end{equation}
+The simulator also supports a posture term
+$(I_7-J_{\lambda}^{\#}J)k_0(\mathbf{q}_{\mathrm{home}}-\mathbf{q})$;
+the reported policy rollouts use $k_0=0$, and each joint velocity
+is clipped to $\pm1.2$ rad/s.
+
+Joint velocities update position-actuator targets every 20 ms;
+stored target error is capped at 0.06 rad per joint and further
+scaled when its Jacobian projection exceeds 8 mm of translation
+or 0.08 rad of rotation. If a requested joint motion reverses the
+direction of an existing target error, that stored error is cleared
+before integration; together, these measures reduce the
+accumulation of position error while contact prevents the robot
+from following its command.
+
+\subsection{Randomization and termination}
+
+Each episode is initialized from a supplied seed; target placement,
+starting offset, friction, clearance, initial tilt, and command
+delay are sampled from the selected difficulty profile and
+retained in the episode metadata. The principal final evaluation
+uses the Robust profile shown in Table~\ref{tab:randomization};
+the axial start-offset parameter is applied along the target's
+entry axis, while lateral perturbations lie in its entry plane.
+
+\begin{table}[htbp]
+\centering
+\caption{Robust-profile parameters used for routine final evaluation.}
+\label{tab:randomization}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Parameter & Configuration \\
+\midrule
+Target displacement in each entry-plane axis & $\pm40$ mm \\
+Initial peg displacement in each lateral axis & $\pm50$ mm \\
+Axial start-offset parameter & 40--90 mm \\
+Target rotation about its local axis & $\pm0.25$ rad \\
+Initial tilt perturbation, each of two components & $\pm0.08$ rad \\
+Sliding friction coefficient & 0.25--0.75 \\
+Radial clearance parameter & 2.0--3.5 mm \\
+Command delay & 0--2 control steps \\
+Cartesian position-noise standard deviation & 0.2 mm \\
+Joint position-noise standard deviation & 0.0003 rad \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Success requires contact with the inside face of the target's
+bottom plate, with the contact point lying within the opening;
+contact with the exterior, rim, or underside does not satisfy
+this rule. The success condition is immediate and does not require
+a sustained dwell period; excessive contact force, jamming, and
+workspace failure are checked before success is accepted.
+
+A trial fails if the peak peg-contact force exceeds 40 N, if the
+peg remains in contact with at least 15 N of force while moving
+below 5 mm/s for 50 consecutive control steps, or if it reaches
+the 30 s limit; leaving the Cartesian workspace also terminates
+the episode. The force threshold is evaluated after a control
+interval and is a termination criterion, so a transient force
+can exceed 40 N before the trial stops.
+
+
+\section{PHANToM Teleoperation and Data Collection}
+
+\subsection{Pose mapping and precision control}
+
+The PHANToM supplies stylus position, orientation, button state,
+and timestamps through the device interface; the controller rejects
+nonfinite poses, invalid quaternions, and samples older than
+200 ms. Translation is integrated from successive device
+displacements, with a fixed device-to-base rotation and separate
+workspace scaling; for the wall configuration, the implemented
+rotation is
+\begin{equation}
+    C =
+    \begin{bmatrix}
+        -1 & 0 & 0\\
+         0 & 0 & 1\\
+         0 & 1 & 0
+    \end{bmatrix}.
+\end{equation}
+
+Let $D_D$ contain the configured device spans and $D_R$ the robot
+translation scales; the position target is updated as
+\begin{equation}
+    \mathbf{p}^{*}_t
+    =
+    \mathbf{p}^{*}_{t-1}
+    +
+    g_t D_R C D_D^{-1}
+    \left(\mathbf{p}^{D}_t-\mathbf{p}^{D}_{t-1}\right),
+\end{equation}
+then clipped to the configured teleoperation region. The gain
+$g_t$ approaches its requested value through
+$g_t\leftarrow g_{t-1}+0.15(g_{\mathrm{requested}}-g_{t-1})$;
+manual precision mode uses a gain of 0.2, while automatic precision
+reduces translation gain as the peg approaches the opening with
+small lateral error.
+
+Stylus orientation is converted into a robot orientation target
+using the calibrated frame transform, a fixed stylus-to-peg
+rotation, and the current re-anchoring offset; Cartesian commands
+are then obtained from proportional pose feedback,
+\begin{equation}
+    \mathbf{v}_{\mathrm{human}}
+    =
+    4(\mathbf{p}^{*}-\mathbf{p}),
+    \qquad
+    \boldsymbol{\omega}_{\mathrm{human}}
+    =
+    4\,\operatorname{Log}\!\left(R^{*}R^{T}\right)^{\vee}.
+\end{equation}
+During contact, the position target is kept within 8 mm of the
+measured end-effector position; this limits additional target
+displacement when the operator continues pushing against a
+blocked peg.
+
+The front button supports repositioning and a double tap toggles
+precision mode; the back button retries the current setup on a
+short press and advances to a new setup on a hold. Repositioning
+re-anchors the device and robot pose before motion resumes;
+the combined-button action allows an unsuitable attempt to be
+discarded while holding the robot.
+
+\subsection{Contact feedback and operator interface}
+
+Haptic feedback is computed by summing the simulated reaction
+forces acting on the peg, rotating the result into the device
+frame, and applying
+\begin{equation}
+    \mathbf{f}_{D}^{\mathrm{requested}}
+    =
+    0.04\,C^{T}\mathbf{f}_{\mathrm{peg}}.
+\end{equation}
+The requested force is limited to a norm of 0.8 N and published
+at 200 Hz, with a 4 N/s rate limit; stale pose or force updates
+cause a zero-force request, and the patched device driver
+independently expires stale force commands after 100 ms. This
+provides a scaled contact cue to the operator rather than a
+quantitatively equivalent reproduction of the simulated force.
+
+The collection interface provides an overview and target
+close-ups, with the arm hidden in alignment views and target
+walls made transparent where needed to expose insertion depth;
+success and failure are shown with large status indicators.
+Collection rendering uses copied simulator state in a separate
+process, reducing interference between display updates and
+control; reset, retry, hold, and exclusion controls allow the
+operator to manage unsuccessful attempts without editing raw
+recordings.
+
+A separate policy viewer exposes model selection, Run/Pause,
+Stop, single-step execution, repeatable reset, and playback speed;
+clearance, friction, initial offset, tilt, command delay, and
+position noise can be changed before a new trial. Three camera
+views display approach, lateral alignment, and insertion depth,
+while live metrics show contact force and the command after
+motion limiting; playback speed changes elapsed wall time without
+changing the 20 ms simulated control interval.
+
+\subsection{Recording and validation}
+
+Each demonstration is stored as JSON Lines with a metadata record,
+one record per control step, and a completion record; a step
+contains the current and next observations, human request,
+submitted command, executed command, device information, and
+timestamps. The distinction between requested and executed action
+is retained because velocity limits, delay, and contact-related
+target limiting can change the motion command used by the robot.
+
+Recordings are written to a partial file and finalized after the
+completion record is flushed and synchronized to disk; exclusive
+creation and finalization prevent an existing completed episode
+from being overwritten. Operator exclusion is represented by
+separate metadata, preserving the original trajectory; validation
+checks include missing records, nonfinite values, timestamp order,
+episode completion, and control-rate gaps.
+
+
+
+\section{Policy Representation and Learning}
+
+\subsection{Task-relative observations}
+
+Let $R_H$ be the hole orientation in the robot base frame,
+$R_P$ the peg orientation, and $\mathbf{p}_H$ and $\mathbf{p}_P$
+their positions; the encoded relative position is
+\begin{equation}
+    \mathbf{r}
+    =
+    \diag(1,1,-1)R_H^{T}
+    (\mathbf{p}_P-\mathbf{p}_H),
+\end{equation}
+where the third component is positive for motion into the opening.
+The peg direction is represented by
+$\mathbf{a}_H=R_H^{T}R_P\mathbf{e}_z$; this retains the direction
+of the cylindrical peg without introducing a separate objective
+for rotation about its own axis.
+
+A single policy observation is
+\begin{equation}
+    \mathbf{o}_t
+    =
+    \left[
+        \mathbf{r}_t,\,
+        \mathbf{a}_{H,t},\,
+        R_H^{T}\mathbf{v}_t,\,
+        R_H^{T}\boldsymbol{\omega}_t,\,
+        c_t,\,
+        c_{H,t},\,
+        F_t
+    \right]
+    \in\mathbb{R}^{15},
+\end{equation}
+where $c_t$ indicates peg contact, $c_{H,t}$ indicates contact
+with the hole, and $F_t$ is the sum of the magnitudes of the
+peg-contact forces. The model receives
+\begin{equation}
+    \mathbf{s}_t
+    =
+    \left[
+        \widetilde{\mathbf{o}}_{t-6},\,
+        \widetilde{\mathbf{o}}_{t-4},\,
+        \widetilde{\mathbf{o}}_{t-2},\,
+        \widetilde{\mathbf{o}}_t
+    \right]
+    \in\mathbb{R}^{60};
+\end{equation}
+the four observations are spaced 40 ms apart and span 120 ms,
+with unavailable history at the beginning of an episode replaced
+by the earliest available observation.
+
+Normalization uses zero means and fixed physical scales;
+position is divided by 0.05 m, linear velocity by 0.10 m/s,
+angular velocity by 1 rad/s, and force by 40 N, while direction
+components and contact flags retain unit scale. Action translation
+and rotation are normalized by 0.05 m/s and 0.2 rad/s;
+the same transformations are stored with the checkpoint and
+applied during inference.
+
+\subsection{Action targets}
+
+The human-trained policies use the executed Cartesian command as
+their target; translation and angular velocity are rotated into
+the hole frame, and the angular component parallel to the peg
+axis is removed. In base coordinates, this projection is
+\begin{equation}
+    \boldsymbol{\omega}_{\perp}
+    =
+    (I_3-\mathbf{a}\mathbf{a}^{T})\boldsymbol{\omega},
+    \qquad
+    \mathbf{a}=R_P\mathbf{e}_z.
+\end{equation}
+This removes axial spin from the learning objective for the
+cylindrical insertion task; it would not be appropriate for an
+object whose roll determines whether it can enter the target.
+
+The synthetic policies use the geometric teacher's requested
+Cartesian commands expressed in the hole frame; their action
+target therefore differs from the projected executed-command
+target used by the human models. All predicted commands still
+pass through the same simulator control layer; comparisons between
+human and synthetic policies reflect differences in data source,
+trajectory coverage, and action targets.
+
+\subsection{ACT and the chunked MLP}
+
+Our ACT implementation follows the action-chunking approach of
+Zhao et al.~\cite{zhao2023act}; it predicts a sequence
+\begin{equation}
+    \widehat{A}_t
+    =
+    \left[
+        \widehat{\mathbf{u}}_{t|t},
+        \widehat{\mathbf{u}}_{t+1|t},
+        \ldots,
+        \widehat{\mathbf{u}}_{t+19|t}
+    \right]
+    \in\mathbb{R}^{20\times6}
+\end{equation}
+from the recent state history. The 60-dimensional input is
+projected into one 256-dimensional state token; a second token
+represents a 32-dimensional latent variable, and a transformer
+decoder uses 20 learned query embeddings to predict the action
+chunk in parallel. The posterior encoder, context encoder, and
+decoder each contain three transformer layers with eight
+attention heads; dropout is 0.1.
+
+During training, a conditional posterior
+$q_{\phi}(\mathbf{z}\mid\mathbf{s},A)$ receives the state and
+demonstrated action chunk, producing a diagonal Gaussian;
+the objective is
+\begin{equation}
+    \mathcal{L}
+    =
+    \frac{
+        \sum_{b=1}^{B}\sum_{h=0}^{19}
+        m_{b,h}
+        \left\|
+            \widehat{\mathbf{a}}_{b,h}
+            -
+            \widetilde{\mathbf{a}}_{b,h}
+        \right\|_1
+    }{
+        6\sum_{b=1}^{B}\sum_{h=0}^{19}m_{b,h}
+    }
+    +
+    \frac{\beta}{B}
+    \sum_{b=1}^{B}
+    D_{\mathrm{KL}}
+    \left(
+        q_{\phi}(\mathbf{z}\mid\mathbf{s}_b,A_b)
+        \,\|\,\mathcal{N}(0,I)
+    \right),
+    \qquad \beta=1.
+    \label{eq:loss}
+\end{equation}
+Here $m_{b,h}$ excludes padded or inactive action targets;
+the reconstruction term operates on normalized actions, and the
+latent posterior is replaced by $\mathbf{z}=0$ during inference.
+
+The MLP baseline predicts the same 20-step action chunk from the
+same 60-dimensional input; it uses three hidden layers of width
+256 with GELU activations and dropout, followed by a 120-dimensional
+output layer. It has 178,040 parameters, compared with 7,948,102
+stored parameters in the full ACT model; this comparison tests
+whether the task representation and action-chunk objective require
+the larger transformer architecture. Compact ACT variants use
+128-dimensional embeddings and two layers per transformer stack.
+
+\subsection{Temporal aggregation and ensembles}
+
+A new chunk is predicted at every control step; predictions are
+converted back to physical units and rotated into the robot base
+frame before commands for the current timestep are combined.
+For human-trained models, each new predicted chunk also receives
+the peg-axis projection described above; temporal aggregation
+then uses
+\begin{equation}
+    \overline{\mathbf{u}}_t
+    =
+    \frac{
+        \sum_{k=0}^{K_t}
+        e^{-0.1k}
+        \widehat{\mathbf{u}}_{t|t-k}
+    }{
+        \sum_{k=0}^{K_t}e^{-0.1k}
+    },
+    \qquad
+    K_t=\min(t,19).
+    \label{eq:temporal}
+\end{equation}
+Only the resulting current command is executed; the next
+observation produces another chunk rather than committing the
+robot to the full predicted 0.4 s sequence.
+
+The selected human ensemble contains one ACT model and two MLPs
+trained with different initialization seeds; an ACT-only ensemble
+contains three separately initialized ACT models, and the
+synthetic compact ensemble contains three compact ACT models.
+The evaluated ensemble command is the arithmetic mean of the
+members' temporally aggregated actions; the optional
+opposing-command rejection rule is disabled for these runs.
+
+
+\section{Training Procedure}
+
+We completed 78 training runs covering observation representations,
+action targets, chunk lengths, model sizes, learning rates,
+history settings, initialization seeds, and data sources;
+these were exploratory experiments rather than a fully crossed
+factorial study. Six workstation GPUs were used for training,
+while two additional machines performed CPU evaluations;
+experiments ran as independent jobs, so the additional GPUs
+increased the number of configurations evaluated concurrently.
+
+The main human ACT and MLP models were trained for 25,000 optimizer
+steps with batches of 64; ACT used a learning rate of $10^{-4}$,
+while the MLP used $3\times10^{-4}$. Optimization used AdamW with
+weight decay $10^{-4}$ and a gradient-norm limit of 1;
+Table~\ref{tab:training} summarizes the principal configurations.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal model and optimization settings.
+All models use 20-step action chunks and batches of 64.}
+\label{tab:training}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration & Width & Layers & Updates & Learning rate \\
+\midrule
+Human ACT & 256 & 3 & 25,000 & $10^{-4}$ \\
+Human MLP & 256 & 3 & 25,000 & $3\times10^{-4}$ \\
+Human compact ACT & 128 & 2 & 25,000 & $10^{-4}$ \\
+Synthetic routine ACT & 256 & 3 & 25,000 & $10^{-4}$ \\
+Synthetic recovery ACT, fine-tuning & 256 & 3 & 12,000 & $3\times10^{-5}$ \\
+Synthetic compact ACT members & 128 & 2 & 30,000 & $10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Training samples are balanced across approach, alignment, contact,
+and insertion phases; the sampler first selects a nonempty phase,
+then an episode containing that phase, then a timestep within it.
+This reduces the dominance of long approach or insertion segments
+without requiring future observations; history and action masks
+also prevent samples from crossing inactive recording segments.
+
+Validation uses the zero-latent inference path and normalized
+masked L1 error; the checkpoint with the lowest validation error
+is retained. The selected full human ACT obtained a validation
+L1 of approximately 0.1072, while the selected MLP obtained
+approximately 0.1003; rollout evaluation is still necessary
+because action reconstruction error does not directly measure
+contact stability or successful task completion.
+
+The synthetic routine dataset contains 105 training and
+20 validation trajectories generated by a geometric teacher;
+the recovery dataset expands this to 149 training and
+40 validation trajectories by adding recovery behavior.
+The full synthetic recovery ACT is initialized from the routine
+ACT checkpoint and fine-tuned on the combined dataset;
+the compact synthetic models train on the combined dataset,
+with bootstrap resampling used for two ensemble members.
+
+The geometric teacher aligns the peg using the known target pose,
+limits translation to 35 mm/s, and advances when lateral error is
+below 1 mm and angular error is below 0.04 rad; the recovery
+controller adds a retraction phase when the peg begins near the
+opening with contact or poor alignment. Synthetic trajectories
+retain their source labels and are analyzed separately from human
+demonstrations; failed human commands are not relabeled as
+successful expert targets.
+
+For the selected runs, 25,000 updates of the human ACT took
+346.3 s, while the selected MLP took 59.2 s; synthetic routine
+pretraining took 342.0 s and recovery fine-tuning took a further
+168.2 s. These are recorded training-process times, excluding
+trajectory generation, data transfer, and rollout evaluation;
+they describe particular runs rather than a controlled hardware
+scaling benchmark.
+
+
+\section{Experimental Protocol}
+
+\subsection{Metrics and additional conditions}
+
+We measure success, completion time, terminal outcome, contact
+events, peak contact force, and observed end-effector path length;
+completion-time summaries include successful trials only.
+Observed path length is computed as
+\begin{equation}
+    L
+    =
+    \sum_{t=1}^{T}
+    \left\|
+        \mathbf{p}^{\mathrm{obs}}_t
+        -
+        \mathbf{p}^{\mathrm{obs}}_{t-1}
+    \right\|_2,
+\end{equation}
+so position noise can increase this metric even without an
+equivalent increase in physical motion.
+
+Additional experiments use the same 20 held-out seeds for each
+condition; clearance is reduced to 1--2 mm, command delay is
+increased to 3--5 control steps, Cartesian position noise is
+increased to 1 mm, target and initial lateral-offset ranges are
+expanded to $\pm80$ mm, and the initial tilt perturbation parameter
+is increased to 0.25 rad. We also evaluate the opposite wall;
+these condition-specific results are reported separately rather
+than pooled into an enlarged independent sample.
+
+
+\section{Results}
+
+\subsection{Routine and recovery performance}
+
+Table~\ref{tab:main-results} reports all frozen comparators;
+the human-trained MLP and mixed ACT--MLP ensemble completed
+100/100 routine insertions, while the individual human ACT
+completed 86/100. The ACT-only ensemble completed 77/100,
+showing that averaging separately initialized ACT models did
+not improve routine performance in this experiment.
+
+\begin{table}[htbp]
+\centering
+\caption{Final evaluation results. Time is the median completion
+time among successful routine trials; recovery contains
+26 handoffs from 13 independent seeds.}
+\label{tab:main-results}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Policy & Training source & Routine & Recovery & Time (s) \\
+\midrule
+ACT + MLP ensemble & Human & 100/100 & 22/26 & 18.68 \\
+Chunked MLP & Human & 100/100 & 21/26 & 18.15 \\
+ACT & Human & 86/100 & 20/26 & 18.06 \\
+Compact ACT & Human & 78/100 & 19/26 & 16.76 \\
+ACT ensemble & Human & 77/100 & 21/26 & 12.20 \\
+Recovery ACT & Synthetic & 100/100 & 26/26 & 5.40 \\
+Compact ACT ensemble & Synthetic & 100/100 & 25/26 & 5.34 \\
+Geometric reference & None & 100/100 & 26/26 & 5.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected human ensemble failed four recovery handoffs, all
+through jamming; the MLP failed five, also through jamming.
+Both handoffs succeeded for 10/13 seeds with the mixed ensemble
+and 9/13 with the MLP, compared with 13/13 for the synthetic
+recovery ACT; the ensemble's one-handoff advantage over the MLP
+is too small to establish a general recovery benefit.
+
+The individual human ACT's routine failures consisted of
+10 timeouts and four force-threshold failures; the compact human
+ACT had 19 force-threshold failures and three jams, while the
+ACT-only ensemble had 16 force-threshold failures and seven jams.
+Its shorter median successful completion time therefore does not
+make it preferable to a slower model with higher reliability;
+the timing statistic excludes the failed attempts.
+
+Among the methods completing every routine trial, the mixed human
+ensemble had a median per-trial peak contact force of 3.55 N,
+compared with 13.08 N for the MLP, 4.88 N for synthetic recovery
+ACT, and 3.86 N for the geometric reference. Median observed path
+lengths were approximately 0.451 m, 0.438 m, 0.188 m, and
+0.190 m, respectively; the longer human-policy trajectories are
+consistent with their longer completion times, although the
+observation-based path metric also accumulates measurement noise.
+
+A result of 100/100 corresponds to a 95\% Wilson interval of
+approximately 96.3--100\% under independent-trial assumptions;
+it does not establish universal success or equivalence between
+methods. The geometric reference also completed every routine
+trial and recovery handoff, so these results do not show that
+learning is necessary for fully observed insertion under the
+nominal conditions.
+
+\subsection{Sensitivity to task conditions}
+
+Table~\ref{tab:transfer} shows the additional-condition results;
+the mixed human ensemble retained 18/20 success under tighter
+clearance, compared with 12/20 for the MLP, while both obtained
+19/20 with increased position noise. Larger target and initial
+offsets were more difficult across methods, reducing success to
+14/20 for the mixed human ensemble, 16/20 for the MLP, 17/20 for
+synthetic ACT, and 16/20 for the geometric reference.
+
+\begin{table}[htbp]
+\centering
+\caption{Successful trials out of 20 for each additional condition.
+Each column reuses the same held-out seed list.}
+\label{tab:transfer}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Policy & Left wall & Tight & Delay & Noise & Offset & Tilt \\
+\midrule
+Human ACT + MLP & 18 & 18 & 19 & 19 & 14 & 19 \\
+Human MLP & 19 & 12 & 18 & 19 & 16 & 19 \\
+Synthetic recovery ACT & 20 & 20 & 20 & 20 & 17 & 20 \\
+Geometric reference & 20 & 20 & 20 & 0 & 16 & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The geometric reference failed all 20 increased-noise trials
+through timeout; its 1 mm alignment threshold is sensitive to
+position noise of the same scale, preventing consistent
+transition into insertion. Synthetic ACT completed all trials
+in that condition, but this comparison concerns the implemented
+threshold-based reference; it does not establish an advantage
+over a geometric controller with filtering, hysteresis, or
+different transition criteria.
+
+The enlarged-offset suite also produced an approximately
+9.13 kN simulated contact peak in a failed configuration across
+the compared controllers; this exposes a limitation of the
+scenario and contact behavior, and the value should not be
+interpreted as a realistic physical force prediction.
+The episode-level force threshold detects such a failure after
+the physics update rather than preventing the transient itself.
+
+\subsection{Effect of demonstration count}
+
+Table~\ref{tab:data-size} reports the three development repeats
+separately; ACT performance varied substantially, including
+routine success rates of 44\%, 2\%, and 0\% with 10 demonstrations.
+Increasing the dataset did not produce a monotonic improvement
+across every repeat; the 40-demonstration ACT runs obtained
+84\%, 44\%, and 24\% routine success.
+
+\begin{table}[htbp]
+\centering
+\caption{Development success percentages across three repeats.
+Routine evaluation uses 50 trials per repeat; recovery uses
+20 handoffs per repeat.}
+\label{tab:data-size}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Architecture & Demonstrations & Routine (\%) & Recovery (\%) \\
+\midrule
+ACT & 10 & 44, 2, 0 & 65, 40, 35 \\
+ACT & 20 & 46, 50, 48 & 65, 75, 70 \\
+ACT & 40 & 84, 44, 24 & 80, 50, 50 \\
+MLP & 10 & 98, 58, 72 & 70, 90, 75 \\
+MLP & 20 & 74, 92, 52 & 65, 85, 80 \\
+MLP & 40 & 86, 100, 86 & 65, 70, 60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The MLP was more consistent on routine insertion in this study,
+but recovery remained variable; more successful routine
+demonstrations alone did not reliably resolve the difficult
+contact states. These results support collecting examples that
+cover the observed failure conditions, while the small number
+of repeats and coupled subset and initialization changes prevent
+a precise estimate of the number of demonstrations required for
+a target success rate.
+
+\subsection{Human-in-the-loop pilot}
+
+We conducted a small human-in-the-loop pilot comparing direct
+teleoperation with aggressive proximity assistance. Success was
+identical at 6/10 trials in each condition, with four collision
+failures in each. Mean trial duration, including failed attempts,
+was 6.1 s shorter with assistance; among successful trials, the
+mean was 5.9 s shorter. Pooled lateral error was higher with
+assistance, driven by the collision trials, while successful-trial
+lateral errors and ease ratings were similar. Table~\ref{tab:human-pilot}
+summarizes the descriptive results.
+
+\begin{table}[htbp]
+\centering
+\caption{Human-in-the-loop pilot results (one operator, 10 trials
+per condition). Duration and lateral error are means; successful
+trial means condition on success. Ease was rated on a 1--5 scale.}
+\label{tab:human-pilot}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Direct & Aggressive assistance \\
+\midrule
+Successes & 6/10 & 6/10 \\
+Collision failures & 4 & 4 \\
+Mean trial duration, all trials (s) & 22.1 & 16.0 \\
+Mean duration, successful trials (s) & 25.0 & 19.1 \\
+Mean lateral error, all trials (mm) & 2.9 & 5.2 \\
+Mean lateral error, successful trials (mm) & 2.3 & 2.6 \\
+Mean ease rating (1--5) & 3.5 & 3.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results are descriptive only: the pilot involved one
+operator and 10 trials per condition, with no significance test.
+Condition labels were hidden, but assistance may still have been
+recognizable by feel. The study was simulator-only, and haptic
+feedback provided a scaled cue rather than real contact force.
+A multi-operator study with explicit lateral-alignment measures
+is needed to test these preliminary observations.
+
+
+\section{Ensemble Disagreement}
+
+For each predicted horizon step, ensemble disagreement is computed
+from the standard deviation across member actions, normalized by
+the stored action scales; translation and rotation are summarized
+separately to avoid directly mixing m/s and rad/s. For an ensemble
+of $M$ members, let $\sigma_{h,d}$ be the population standard
+deviation for horizon step $h$ and action dimension $d$, and let
+$s_d$ be its normalization scale; the translation score is
+\begin{equation}
+    U_v
+    =
+    \sqrt{
+        \sum_{h=0}^{19}w_h
+        \frac{1}{3}
+        \sum_{d=1}^{3}
+        \left(\frac{\sigma_{h,d}}{s_d}\right)^2
+    },
+    \qquad
+    w_h
+    =
+    \frac{e^{-0.1h}}
+         {\sum_{j=0}^{19}e^{-0.1j}}.
+\end{equation}
+The rotation score $U_{\omega}$ uses dimensions 4--6, and the
+combined score is
+\begin{equation}
+    U = \sqrt{U_v^2+U_{\omega}^2}.
+\end{equation}
+This emphasizes disagreement in near-term actions; it is a
+dimensionless diagnostic and is not a calibrated probability
+that the current trial will fail.
+
+For each ensemble, the warning threshold was fixed from the
+95th percentile of maximum disagreement across successful
+development trials; a failure is counted as warned early only
+if the threshold is crossed at least 0.2 s before termination.
+Table~\ref{tab:uncertainty} combines the final routine and recovery
+records for this descriptive analysis.
+
+\begin{table}[htbp]
+\centering
+\caption{Ensemble warning behavior on the final routine and
+recovery records.}
+\label{tab:uncertainty}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Ensemble & Threshold & Failures warned early & Successes warned \\
+\midrule
+Human ACT + MLP & 0.3848 & 0/4 & 6/122 \\
+Human ACT & 0.2372 & 2/28 & 6/98 \\
+Synthetic compact ACT & 0.1889 & 1/1 & 8/125 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected human ensemble did not warn early on any of its
+four failures; agreement between its members therefore did not
+imply that the commanded behavior would avoid jamming.
+The synthetic ensemble warned before its single failure, but
+also warned in eight successful trials; one failed example is
+insufficient to establish reliable sensitivity.
+These findings do not support assigning high assistance authority
+from ensemble disagreement alone.
+
+
+\section{Inference Cost and Reproducibility}
+
+Warm inference was measured on 370 recorded observations per
+model and device using four CPU threads and an NVIDIA RTX PRO
+5000 Blackwell GPU; the timing includes policy inference and
+its associated observation-history and action-aggregation work,
+but excludes simulation, rendering, ROS communication, and the
+PHANToM interface. Table~\ref{tab:inference} reports the 95th
+percentile latency for representative policies.
+
+\begin{table}[htbp]
+\centering
+\caption{Warm inference latency; the control interval is 20 ms.}
+\label{tab:inference}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Policy & CPU p95 (ms) & GPU p95 (ms) \\
+\midrule
+Human MLP & 0.17 & 0.37 \\
+Human ACT & 1.20 & 1.64 \\
+Human ACT + MLP ensemble & 1.79 & 2.51 \\
+Human ACT ensemble & 4.39 & 4.18 \\
+Synthetic recovery ACT & 1.18 & 1.61 \\
+Synthetic compact ACT ensemble & 2.02 & 3.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All measured inference times fit within the 20 ms control budget;
+the small MLP was faster on CPU in this benchmark, and GPU
+execution did not consistently improve single-observation
+latency. The workstation fleet was therefore most useful for
+parallel training and evaluation rather than as a requirement
+for deploying one policy.
+
+The training environment used PyTorch 2.7.1 with CUDA 12.8 and
+MuJoCo 3.3.7; checkpoints retain model configuration,
+normalization, training settings, and dataset-manifest hashes.
+The frozen evaluation protocol retains candidate hashes, source
+hashes, seed lists, and controller settings; original recordings
+remain separate from derived datasets and generated trajectories.
+
+The campaign artifacts include the selected policy manifest,
+frozen protocol, per-episode evaluation records, aggregate
+results, and inference benchmarks; the standalone viewer loads
+the corresponding frozen inference source and model assets.
+This is important because the trained checkpoints depend on the
+task-relative representation and action-target conventions used
+during the campaign.
+
+
+\section{Limitations and Discussion}
+
+The reported policies receive simulator-derived peg and target
+poses, velocities, and contact state; they do not estimate these
+quantities from camera images, select the intended target, or
+infer changes in operator intent. The task-relative representation
+also omits joint posture and global target placement from the
+policy input; two states with similar peg-to-hole geometry can
+therefore differ in reachability without that distinction being
+directly visible to the model.
+
+The evaluation supports a wall-insertion policy comparison within
+one simulator and geometry family; it does not establish
+performance on floor insertion, keyed objects, different peg
+shapes, or a physical Gen3. The radial-clearance range is forgiving
+relative to many precision assembly tasks, and the immediate
+inside-bottom-contact criterion does not measure sustained
+seating, retention, or withdrawal after insertion.
+
+Recovery results are based on paused reconstructions with zero
+velocity and cleared controller history; they measure behavior
+from difficult recorded configurations, but not the transient
+dynamics of taking control from a moving operator.
+The 26 handoffs contain only 13 independent seeds, and the
+100 routine trials cover the configured distribution rather than
+the entire reachable workspace.
+
+The human and synthetic models differ in dataset size, trajectory
+source, and action targets; the synthetic recovery model's
+higher success and shorter completion time cannot be attributed
+to architecture alone. Its geometric teacher also has explicit
+access to the same task state used in evaluation; the learned
+model reproduces and smooths behavior derived from that knowledge,
+rather than demonstrating acquisition of the task from sparse
+human data alone.
+
+The geometric reference's strong nominal performance limits
+claims about the necessity of learning for this fully observed
+task; its failure under added noise exposes the brittleness of
+its particular alignment threshold, rather than a general
+limitation of analytical control. Similarly, the data-size study
+does not isolate a single causal effect because subset composition
+and initialization vary together; repeated model selection on
+development configurations also makes the independent final
+evaluation essential.
+
+Contact failures and the extreme force recorded under enlarged
+offsets show that command limits are not sufficient evidence of
+physical safety; simulation contact, fixture geometry, actuator
+behavior, and force sensing would require separate validation
+before interpreting the results as hardware performance.
+Observed path length is additionally sensitive to position noise,
+and inference timing excludes several sources of end-to-end
+latency.
+
+The frozen autonomous policy trials contain no live blending of
+human and policy commands; their insertion success does not
+measure whether assistance improves completion time, reduces
+operator corrections, or preserves intent. The separate
+human-in-the-loop pilot provides an initial comparison, but its
+small single-operator sample and possible recognition of
+assistance by feel prevent broad conclusions.
+The disagreement results further indicate that confidence-based
+authority would require validation beyond the present ensemble
+score; a useful continuation would combine targeted human
+recovery demonstrations with multi-operator, matched direct and
+assisted trials, explicit lateral-alignment measures, and newly
+reserved evaluation configurations.
+
+
+\section{Future Work}
+
+Future work here.
+
+\section{Conclusion}
+
+We developed a complete simulation workflow from PHANToM
+teleoperation and immutable demonstration logging to task-relative
+policy training, frozen evaluation, and interactive policy
+inspection; the control path uses a common Cartesian twist
+interface, damped least-squares inverse kinematics, and explicit
+handling of contact-related target error. With 40 training
+demonstrations, the selected human MLP and mixed ACT--MLP ensemble
+both completed 100 previously unseen routine wall insertions,
+while recovery and enlarged-offset experiments revealed
+limitations that routine evaluation alone would have missed.
+
+The synthetic recovery ACT completed all routine and recovery
+cases in the principal final suites, but the geometric reference
+did so as well; the practical result is a set of measured policy
+and controller baselines, rather than evidence that a larger
+learned architecture is always preferable. The human MLP provides
+a compact and fast baseline, the synthetic recovery policy
+provides a useful comparison for difficult contact states, and
+the ensemble analysis shows why successful policy execution and
+reliable confidence estimation must be evaluated separately.
+
+
+\begin{thebibliography}{9}
+
+\bibitem{zhao2023act}
+T. Z. Zhao, V. Kumar, S. Levine, and C. Finn,
+``Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware,''
+in \emph{Proceedings of Robotics: Science and Systems}, 2023.
+\href{https://doi.org/10.15607/RSS.2023.XIX.016}
+{doi:10.15607/RSS.2023.XIX.016}.
+
+\bibitem{todorov2012mujoco}
+E. Todorov, T. Erez, and Y. Tassa,
+``MuJoCo: A Physics Engine for Model-Based Control,''
+in \emph{IEEE/RSJ International Conference on Intelligent Robots
+and Systems}, 2012, pp. 5026--5033.
+\href{https://doi.org/10.1109/IROS.2012.6386109}
+{doi:10.1109/IROS.2012.6386109}.
+
+\bibitem{wampler1986dls}
+C. W. Wampler,
+``Manipulator Inverse Kinematic Solutions Based on Vector
+Formulations and Damped Least-Squares Methods,''
+\emph{IEEE Transactions on Systems, Man, and Cybernetics},
+vol. SMC-16, no. 1, pp. 93--101, 1986.
+\href{https://doi.org/10.1109/TSMC.1986.289285}
+{doi:10.1109/TSMC.1986.289285}.
+
+\end{thebibliography}
+
+\end{document}
