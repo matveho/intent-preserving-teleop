@@ -2,6 +2,7 @@
 
 import multiprocessing
 import queue
+import subprocess
 import threading
 import time
 from contextlib import nullcontext
@@ -12,6 +13,28 @@ import numpy as np
 
 from .curriculum import PROFILES
 from .task_state import task_metrics
+
+BLENDING_MODES = {"Fixed": "fixed", "Proximity": "proximity", "Full": "full", "Cheat mode": "guided"}
+VECTOR_COLORS = {"Human": (0.0, 0.85, 1.0, 1.0), "Policy": (1.0, 0.15, 0.75, 1.0),
+                 "Blended": (1.0, 0.70, 0.0, 1.0)}
+VECTOR_SCALE = 1.0  # 0.1 m/s draws a 10 cm arrow
+
+
+# draw command velocities from the peg tip
+def motion_vectors(scene, origin, vectors):
+    scene.ngeom = 0
+    if vectors is None:
+        return
+    for velocity, color in zip(vectors, VECTOR_COLORS.values()):
+        velocity = np.asarray(velocity)
+        length = VECTOR_SCALE * np.linalg.norm(velocity)
+        if not np.isfinite(length) or length < 1e-6:
+            continue
+        geom = scene.geoms[scene.ngeom]
+        mujoco.mjv_initGeom(geom, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), origin, np.eye(3).ravel(), color)
+        mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_ARROW, min(0.001, length * 0.06),
+                             origin, origin + VECTOR_SCALE * velocity)
+        scene.ngeom += 1
 
 DISPLAY_MODEL_ARRAYS = (
     "body_pos", "body_quat", "body_ipos", "body_iquat", "body_mass", "body_inertia",
@@ -79,7 +102,7 @@ class DisplayProcess:
             },
             attributes={
                 name: getattr(env, name)
-                for name in ("active_hole", "hole_entry_site_id", "peg_geom_id", "_holes")
+                for name in ("active_hole", "hole_entry_site_id", "peg_tip_site_id", "peg_geom_id", "_holes")
             },
             generation=self.camera_serial,
         )
@@ -103,7 +126,7 @@ class DisplayProcess:
         return self.process.is_alive()
 
     # send a display snapshot without blocking control
-    def publish(self, env, observation, session, **controls):
+    def publish(self, env, observation, session, vectors=None, **controls):
         now = time.monotonic()
         if now - self.last_update < 0.05:
             return
@@ -119,7 +142,7 @@ class DisplayProcess:
         try:
             self.frames.put_nowait(dict(
                 scene=self.scene, state=state, observation=observation, session=summary,
-                controls=controls, camera=(self.camera_serial, self.camera),
+                controls=controls, vectors=vectors, camera=(self.camera_serial, self.camera),
             ))
         except queue.Full:
             pass  # drop display frames only
@@ -223,6 +246,8 @@ def _display_worker(frames, events, stop, health, haptics):
                     camera_view(viewer, env, name)
                 foreground_viewer()
             if not health[1]:
+                with viewer.lock():
+                    motion_vectors(viewer.user_scn, env.data.site_xpos[env.peg_tip_site_id], packet["vectors"])
                 views.update(packet["session"])
                 panel.update(packet["observation"], packet["session"], **controls)
                 viewer.sync()
@@ -328,6 +353,7 @@ def foreground_viewer():
 
 STATUS = {
     "ready": ("READY", "#45556b"),
+    "running": ("RUNNING", "#175caa"),
     "recording": ("RECORDING", "#175caa"),
     "success": ("SUCCESS", "#08783e"),
     "failure": ("FAILED", "#b51f2b"),
@@ -357,6 +383,7 @@ class OperatorPanel:
         self.window.attributes("-topmost", True)
         self.window.protocol("WM_DELETE_WINDOW", lambda: events.put("quit"))
         self.last_update = 0
+        self.last_cue, self.cue_time = None, 0.0
         style = ttk.Style(self.window)
         style.theme_use("clam")
         style.configure(".", font=("Sans", 10))
@@ -367,7 +394,6 @@ class OperatorPanel:
         style.configure("Start.TButton", font=("Sans", 12, "bold"), background="#175caa", foreground="white")
         panel = ttk.Frame(self.window, padding=12)
         panel.pack(fill="both", expand=True)
-        ttk.Label(panel, text="Project PHANTOM", anchor="center", font=("Sans", 18, "bold")).pack(fill="x")
         self.banner = tk.Label(panel, text="READY", font=("Sans", 32, "bold"), fg="white", bg="#45556b", pady=10)
         self.banner.pack(fill="x", pady=8)
         self.state, self.metrics, self.progress, self.error = [tk.StringVar() for _ in range(4)]
@@ -382,18 +408,18 @@ class OperatorPanel:
         self.tabs.add(training, text="Training")
         self.workspaces = {"train": training}
         self.assistance = tk.BooleanVar(value=bool(shared and shared["enabled"]))
-        self.assistance_weight = tk.DoubleVar(value=0.3)
+        self.assistance_weight = tk.DoubleVar(value=shared["weight"] if shared else 0.3)
         self.assistance_status = tk.StringVar()
         self.blending = tk.StringVar(value="Fixed")
         self.last_blending = None
-        self.blending_modes = {"Fixed": "fixed", "Aggressive proximity": "proximity"}
+        self.blending_modes = BLENDING_MODES
         testing = ttk.Frame(self.tabs, padding=8)
         self.workspaces["test"] = testing
         self.tabs.add(testing, text="Testing")
         if evaluation:
             self.tabs.tab(training, state="hidden")
         self.tabs.select(self.workspaces[workspace])
-        self.assist_control = ttk.Checkbutton(testing, text="Assist [B]", variable=self.assistance,
+        self.assist_control = ttk.Checkbutton(testing, text="Assist [0]", variable=self.assistance,
             command=lambda: events.put(("assistance", self.assistance.get())))
         self.assist_control.pack(anchor="w")
         options = ttk.Frame(testing)
@@ -403,10 +429,26 @@ class OperatorPanel:
                       "blending", 0, self.blending_modes)
         weight = ttk.Frame(testing)
         weight.pack(fill="x")
-        self.assistance_scale = tk.Scale(weight, from_=0, to=0.5, resolution=0.05,
+        self.assistance_scale = tk.Scale(weight, from_=0, to=1, resolution=0.01,
             variable=self.assistance_weight, orient="horizontal", label="Weight",
             command=lambda value: events.put(("assistance_weight", float(value))), highlightthickness=0)
         self.assistance_scale.pack(fill="x")
+        self.full_controls = ttk.Frame(weight)
+        self.full_controls.columnconfigure(1, weight=1)
+        self.full_weights = {}
+        for row, name in enumerate(("confidence", "agreement", "proximity")):
+            variable = self.full_weights[name] = tk.DoubleVar(value=(shared or {}).get("full_weights", {}).get(name, 1.0))
+            ttk.Label(self.full_controls, text=name.capitalize()).grid(row=row, column=0, sticky="w")
+            tk.Scale(self.full_controls, from_=0, to=1, resolution=0.05, orient="horizontal",
+                     variable=variable, highlightthickness=0, showvalue=False, width=12,
+                     command=lambda value, n=name: events.put(("full_" + n, float(value)))).grid(
+                         row=row, column=1, sticky="ew")
+            ttk.Label(self.full_controls, textvariable=variable, width=4).grid(row=row, column=2)
+        ttk.Label(self.full_controls, text="0 ignores a factor · 1 applies it fully").grid(
+            row=3, column=0, columnspan=3, sticky="w", pady=3)
+        self.full_status = tk.StringVar(value="\n" * 6)
+        ttk.Label(self.full_controls, textvariable=self.full_status, font=("Monospace", 9)).grid(
+            row=4, column=0, columnspan=3, sticky="w")
         self.assistance_status_label = ttk.Label(testing, textvariable=self.assistance_status)
         self.assistance_status_label.pack(anchor="w", pady=5)
         if evaluation:
@@ -434,11 +476,12 @@ class OperatorPanel:
         self.profile_select = self.selector(selectors, "Difficulty", self.profile, PROFILES, "profile", 1)
         self.wall_select = self.selector(selectors, "Wall", self.wall_position,
             ("right", "left", "back"), "wall_position", 2)
-        for page in self.workspaces.values():
+        for name, page in self.workspaces.items():
+            continuous = name == "test" and not evaluation
             self.button(page, "Start [N]", 78, "Start.TButton")
             actions = ttk.Frame(page)
             actions.pack(fill="x", pady=3)
-            for label, code in (("Retry [R]", 82), ("Discard [X]", 88)):
+            for label, code in ((("Clear result [R]", 82),) if continuous else (("Retry [R]", 82), ("Discard [X]", 88))):
                 ttk.Button(actions, text=label, command=lambda c=code: events.put(c)).pack(
                     side="left", expand=True, fill="x", padx=2)
             self.button(page, "Stop [S]", 83)
@@ -454,16 +497,28 @@ class OperatorPanel:
             command=lambda value: events.put(("feedback_force", float(value))),
             state="normal" if haptics else "disabled")
         self.force_scale.pack(fill="x", pady=(0, 12))
+        self.show_vectors = tk.BooleanVar(value=not evaluation)
+        ttk.Checkbutton(controls, text="Show vectors", variable=self.show_vectors,
+                        state="disabled" if evaluation else "normal",
+                        command=lambda: events.put(("show_vectors", self.show_vectors.get()))).pack(anchor="w")
+        legend = ttk.Frame(controls)
+        legend.pack(fill="x", pady=4)
+        for name, color in VECTOR_COLORS.items():
+            hex_color = "#" + "".join(f"{int(channel * 180):02x}" for channel in color[:3])
+            ttk.Label(legend, text=name, foreground=hex_color).pack(side="left", padx=(0, 16))
+        ttk.Label(controls, text=f"0.1 m/s = {VECTOR_SCALE * 10:g} cm").pack(anchor="w", pady=(0, 8))
         cameras = ttk.Frame(controls)
         cameras.pack(fill="x")
-        for i, (label, code) in enumerate((("Overview [1]", 49), ("Alignment [2]", 50),
-                                          ("Diagonal [3]", 51), ("Depth [4]", 52))):
+        for i, (label, code) in enumerate((("Overview [F1]", 290), ("Alignment [F2]", 291),
+                                          ("Diagonal [F3]", 292), ("Depth [F4]", 293))):
             ttk.Button(cameras, text=label, command=lambda c=code: events.put(c)).grid(
                 row=i // 2, column=i % 2, padx=3, pady=3, sticky="ew")
         self.base_position = tk.StringVar()
         ttk.Label(controls, textvariable=self.base_position, font=("Monospace", 9)).pack(anchor="w", pady=8)
-        for key in "nrsxaphb123456":
+        for key in "nrsxaphbNRSXAPHB01234":
             self.window.bind("<KeyPress-" + key + ">", lambda event, c=ord(key.upper()): self.key(event, c))
+        for number in range(1, 7):
+            self.window.bind(f"<F{number}>", lambda event, c=289 + number: self.key(event, c))
         self.window.bind("<KeyPress-space>", lambda event: self.key(event, 32))
         self.tabs.bind("<<NotebookTabChanged>>", self.select_workspace)
         self.window.update()
@@ -479,7 +534,8 @@ class OperatorPanel:
 
     # route shortcuts outside text inputs
     def key(self, event, code):
-        if event.widget.winfo_class() not in ("TCombobox", "Entry", "TEntry"):
+        kind = event.widget.winfo_class()
+        if kind not in ("Entry", "TEntry") and not (kind == "TCombobox" and code == 32):
             self.events.put(code)
 
     # dropdown selection to control event
@@ -503,7 +559,7 @@ class OperatorPanel:
     def update(self, obs, session, precision, seed, reposition=False, feedback=False,
                auto_precision=True, profile="varied",
                wall_position="right", shared=None, workspace="test", evaluation=False,
-               evaluation_prompt=None, evaluation_complete=False):
+               evaluation_prompt=None, evaluation_complete=False, show_vectors=True):
         now = time.monotonic()
         if now - self.last_update < 0.1:
             return
@@ -517,6 +573,18 @@ class OperatorPanel:
         self.base_position.set(f"Base [m]  X {obs.ee_pos[0]:+.3f}  Y {obs.ee_pos[1]:+.3f}  Z {obs.ee_pos[2]:+.3f}")
         title, color = result_style(session)
         self.banner.configure(text=title, bg=color)
+        if shared and shared["enabled"] and shared["blending"] == "guided":
+            cue = (session.outcome if session.outcome in ("success", "failure") else
+                   "aligned" if (session.writer or session.outcome == "running") and shared.get("alignment_ready") else None)
+            if cue and cue != self.last_cue and (cue != "aligned" or now - self.cue_time > 2):
+                sound = {"aligned": "message", "success": "complete", "failure": "dialog-warning"}[cue]
+                try:
+                    subprocess.Popen(["canberra-gtk-play", "-i", sound],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                except FileNotFoundError:
+                    self.window.bell()
+                self.cue_time = now
+            self.last_cue = cue
         self.recording = bool(session.writer)
         if evaluation:
             self.state.set("Evaluation complete — close the app to finish" if evaluation_complete else
@@ -547,6 +615,7 @@ class OperatorPanel:
         self.precision.set(f"Precision: {'ON' if precision else 'OFF'}")
         self.auto.set(f"Auto precision: {'ON' if auto_precision else 'OFF'}")
         self.feedback.set(f"Feedback: {'ON' if feedback else 'OFF'}")
+        self.show_vectors.set(show_vectors)
         self.phase.set(session.phase)
         self.profile.set(profile)
         self.wall_position.set(wall_position)
@@ -558,9 +627,27 @@ class OperatorPanel:
                 self.last_blending = shared["blending"]
                 self.blending.set(next(k for k, v in self.blending_modes.items() if v == self.last_blending))
                 self.assistance_scale.pack_forget()
+                self.full_controls.pack_forget()
                 if self.last_blending == "fixed":
                     self.assistance_scale.pack(fill="x")
-            self.assistance_status.set(f"Effective weight: {shared['alpha']:.0%}")
+                elif self.last_blending == "full":
+                    self.full_controls.pack(fill="x")
+                self.window.update_idletasks()
+                height = min(self.window.winfo_screenheight() - 80, self.window.winfo_reqheight())
+                if height > self.window.winfo_height():
+                    self.window.geometry(f"{self.window.winfo_width()}x{height}")
+            scores, factors = shared.get("scores", {}), shared.get("factors", {})
+            if self.last_blending == "full":
+                if scores and factors:
+                    self.full_status.set("Score           Raw  Applied\n" + "\n".join(
+                        f"{name.capitalize():11s} {scores[name]:5.0%} {factors[name]:7.0%}" for name in self.full_weights)
+                        + f"\nSpread xyz/rot  {shared['translation_disagreement']:.2f} / {shared['rotation_disagreement']:.2f}"
+                        + f"\nUncertainty {shared['uncertainty']:.2f}  Distance {shared['distance_m'] * 100:.1f} cm"
+                        + f"\nInference {shared['inference_ms']:.0f} ms · {shared['reason']}")
+                else:
+                    self.full_status.set(shared["reason"] + "\n" * 6)
+            self.assistance_status.set(shared["reason"] if shared["blending"] == "guided" else
+                                       f"Weight: {shared['alpha']:.0%} applied / {shared['target_weight']:.0%} requested")
         self.progress.set(f"Demonstrations: {session.progress.get('successes', 0)}" if shared is None else "")
         self.window.update()
 
