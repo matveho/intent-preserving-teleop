@@ -805,6 +805,48 @@ of repeats and coupled subset and initialization changes prevent
 a precise estimate of the number of demonstrations required for
 a target success rate.
 
+\subsection{Human-in-the-loop pilot}
+
+We conducted a small human-in-the-loop pilot comparing direct
+teleoperation with aggressive proximity assistance. Success was
+identical at 6/10 trials in each condition, with four collision
+failures in each. Mean trial duration, including failed attempts,
+was 6.1 s shorter with assistance; among successful trials, the
+mean was 5.9 s shorter. Pooled lateral error was higher with
+assistance, driven by the collision trials, while successful-trial
+lateral errors and ease ratings were similar. Table~\ref{tab:human-pilot}
+summarizes the descriptive results.
+
+\begin{table}[htbp]
+\centering
+\caption{Human-in-the-loop pilot results (one operator, 10 trials
+per condition). Duration and lateral error are means; successful
+trial means condition on success. Ease was rated on a 1--5 scale.}
+\label{tab:human-pilot}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Direct & Aggressive assistance \\
+\midrule
+Successes & 6/10 & 6/10 \\
+Collision failures & 4 & 4 \\
+Mean trial duration, all trials (s) & 22.1 & 16.0 \\
+Mean duration, successful trials (s) & 25.0 & 19.1 \\
+Mean lateral error, all trials (mm) & 2.9 & 5.2 \\
+Mean lateral error, successful trials (mm) & 2.3 & 2.6 \\
+Mean ease rating (1--5) & 3.5 & 3.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results are descriptive only: the pilot involved one
+operator and 10 trials per condition, with no significance test.
+Condition labels were hidden, but assistance may still have been
+recognizable by feel. The study was simulator-only, and haptic
+feedback provided a scaled cue rather than real contact force.
+A multi-operator study with explicit lateral-alignment measures
+is needed to test these preliminary observations.
+
 
 \section{Ensemble Disagreement}
 
@@ -979,15 +1021,19 @@ Observed path length is additionally sensitive to position noise,
 and inference timing excludes several sources of end-to-end
 latency.
 
-Finally, the evaluated trials contain no live blending of human
-and policy commands; autonomous insertion success does not
+The frozen autonomous policy trials contain no live blending of
+human and policy commands; their insertion success does not
 measure whether assistance improves completion time, reduces
-operator corrections, or preserves intent.
+operator corrections, or preserves intent. The separate
+human-in-the-loop pilot provides an initial comparison, but its
+small single-operator sample and possible recognition of
+assistance by feel prevent broad conclusions.
 The disagreement results further indicate that confidence-based
 authority would require validation beyond the present ensemble
 score; a useful continuation would combine targeted human
-recovery demonstrations with matched direct and assisted trials,
-using newly reserved evaluation configurations.
+recovery demonstrations with multi-operator, matched direct and
+assisted trials, explicit lateral-alignment measures, and newly
+reserved evaluation configurations.
 
 
 \section{Conclusion}
