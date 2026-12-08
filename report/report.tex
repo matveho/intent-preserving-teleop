@@ -1,6 +1,6 @@
-\documentclass[11pt]{article}
+\documentclass[10pt,twocolumn]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -8,16 +8,32 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.65em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{2em}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}
+  {1.5ex plus 0.5ex minus 0.2ex}{0.8ex}
+  {\normalfont\small\bfseries\scshape\centering}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}
+  {1.2ex plus 0.4ex minus 0.2ex}{0.6ex}
+  {\normalfont\small\bfseries\centering}}
+\makeatother
+
+\renewenvironment{abstract}
+  {\small\noindent\textbf{\abstractname---}\ignorespaces}
+  {\par}
 
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\clip}{clip}
 
-\title{
+\title{\textbf{
     Intent-Preserving Learned Policy Arbitration for Contact-Rich Manipulation under Teleoperation
-}
+}}
 \author{
     Matvey Okoneshnikov
     \and Dominik Vrbanek
@@ -148,20 +164,21 @@ the maximum linear and angular speeds are 0.25 m/s and 0.8 rad/s,
 while the corresponding acceleration limits are 1 m/s$^{2}$ and
 3 rad/s$^{2}$. For translation, the acceleration limiter applies
 \begin{equation}
-    \Delta\mathbf{v}_t
-    =
-    \mathbf{v}_t^{\mathrm{requested}}-\mathbf{v}_{t-1},
-    \qquad
-    \mathbf{v}_t
-    =
-    \mathbf{v}_{t-1}
-    +
-    \Delta\mathbf{v}_t
-    \min\left(
-        1,
-        \frac{a_{\max}\Delta t}
-             {\|\Delta\mathbf{v}_t\|}
-    \right),
+    \begin{aligned}
+        \Delta\mathbf{v}_t
+        &=
+        \mathbf{v}_t^{\mathrm{requested}}-\mathbf{v}_{t-1},\\
+        \mathbf{v}_t
+        &=
+        \mathbf{v}_{t-1}+\lambda_t\Delta\mathbf{v}_t,\\
+        \lambda_t
+        &=
+        \min\left(
+            1,
+            \frac{a_{\max}\Delta t}
+                 {\|\Delta\mathbf{v}_t\|}
+        \right).
+    \end{aligned}
 \end{equation}
 with a zero increment handled directly; angular acceleration is
 limited in the same way. Configured command delay is represented
@@ -477,28 +494,29 @@ $q_{\phi}(\mathbf{z}\mid\mathbf{s},A)$ receives the state and
 demonstrated action chunk, producing a diagonal Gaussian;
 the objective is
 \begin{equation}
-    \mathcal{L}
-    =
-    \frac{
-        \sum_{b=1}^{B}\sum_{h=0}^{19}
-        m_{b,h}
-        \left\|
-            \widehat{\mathbf{a}}_{b,h}
-            -
-            \widetilde{\mathbf{a}}_{b,h}
-        \right\|_1
-    }{
-        6\sum_{b=1}^{B}\sum_{h=0}^{19}m_{b,h}
-    }
-    +
-    \frac{\beta}{B}
-    \sum_{b=1}^{B}
-    D_{\mathrm{KL}}
-    \left(
-        q_{\phi}(\mathbf{z}\mid\mathbf{s}_b,A_b)
-        \,\|\,\mathcal{N}(0,I)
-    \right),
-    \qquad \beta=1.
+        \begin{aligned}
+            \mathcal{L}
+            &=
+            \frac{
+                \sum_{b=1}^{B}\sum_{h=0}^{19}
+                m_{b,h}
+                \left\|
+                    \widehat{\mathbf{a}}_{b,h}
+                    -
+                    \widetilde{\mathbf{a}}_{b,h}
+                \right\|_1
+            }{
+                6\sum_{b=1}^{B}\sum_{h=0}^{19}m_{b,h}
+            }\\
+            &\quad+
+            \frac{\beta}{B}
+            \sum_{b=1}^{B}
+            D_{\mathrm{KL}}\left(
+                q_{\phi}(\mathbf{z}\mid\mathbf{s}_b,A_b)
+                \,\|\,\mathcal{N}(0,I)
+            \right),
+            \qquad \beta=1.
+        \end{aligned}
     \label{eq:loss}
 \end{equation}
 Here $m_{b,h}$ excludes padded or inactive action targets;
@@ -566,7 +584,7 @@ while the MLP used $3\times10^{-4}$. Optimization used AdamW with
 weight decay $10^{-4}$ and a gradient-norm limit of 1;
 Table~\ref{tab:training} summarizes the principal configurations.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Principal model and optimization settings.
 All models use 20-step action chunks and batches of 64.}
@@ -584,7 +602,7 @@ Synthetic recovery ACT, fine-tuning & 256 & 3 & 12,000 & $3\times10^{-5}$ \\
 Synthetic compact ACT members & 128 & 2 & 30,000 & $10^{-4}$ \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Training samples are balanced across approach, alignment, contact,
 and insertion phases; the sampler first selects a nonempty phase,
@@ -670,7 +688,7 @@ completed 86/100. The ACT-only ensemble completed 77/100,
 showing that averaging separately initialized ACT models did
 not improve routine performance in this experiment.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Final evaluation results. Time is the median completion
 time among successful routine trials; recovery contains
@@ -691,7 +709,7 @@ Compact ACT ensemble & Synthetic & 100/100 & 25/26 & 5.34 \\
 Geometric reference & None & 100/100 & 26/26 & 5.52 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The selected human ensemble failed four recovery handoffs, all
 through jamming; the MLP failed five, also through jamming.
@@ -735,7 +753,7 @@ offsets were more difficult across methods, reducing success to
 14/20 for the mixed human ensemble, 16/20 for the MLP, 17/20 for
 synthetic ACT, and 16/20 for the geometric reference.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Successful trials out of 20 for each additional condition.
 Each column reuses the same held-out seed list.}
@@ -752,7 +770,7 @@ Synthetic recovery ACT & 20 & 20 & 20 & 20 & 17 & 20 \\
 Geometric reference & 20 & 20 & 20 & 0 & 16 & 20 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The geometric reference failed all 20 increased-noise trials
 through timeout; its 1 mm alignment threshold is sensitive to
@@ -780,7 +798,7 @@ Increasing the dataset did not produce a monotonic improvement
 across every repeat; the 40-demonstration ACT runs obtained
 84\%, 44\%, and 24\% routine success.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Development success percentages across three repeats.
 Routine evaluation uses 50 trials per repeat; recovery uses
@@ -798,7 +816,7 @@ MLP & 20 & 74, 92, 52 & 65, 85, 80 \\
 MLP & 40 & 86, 100, 86 & 65, 70, 60 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The MLP was more consistent on routine insertion in this study,
 but recovery remained variable; more successful routine
@@ -821,7 +839,7 @@ assistance, driven by the collision trials, while successful-trial
 lateral errors and ease ratings were similar. Table~\ref{tab:human-pilot}
 summarizes the descriptive results.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Human-in-the-loop pilot results (one operator, 10 trials
 per condition). Duration and lateral error are means; successful
@@ -841,7 +859,7 @@ Mean lateral error, successful trials (mm) & 2.3 & 2.6 \\
 Mean ease rating (1--5) & 3.5 & 3.6 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 These results are descriptive only: the pilot involved one
 operator and 10 trials per condition, with no significance test.
@@ -892,7 +910,7 @@ if the threshold is crossed at least 0.2 s before termination.
 Table~\ref{tab:uncertainty} combines the final routine and recovery
 records for this descriptive analysis.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Ensemble warning behavior on the final routine and
 recovery records.}
@@ -907,7 +925,7 @@ Human ACT & 0.2372 & 2/28 & 6/98 \\
 Synthetic compact ACT & 0.1889 & 1/1 & 8/125 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The selected human ensemble did not warn early on any of its
 four failures; agreement between its members therefore did not
@@ -929,7 +947,7 @@ but excludes simulation, rendering, ROS communication, and the
 PHANToM interface. Table~\ref{tab:inference} reports the 95th
 percentile latency for representative policies.
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \caption{Warm inference latency; the control interval is 20 ms.}
 \label{tab:inference}
@@ -945,7 +963,7 @@ Synthetic recovery ACT & 1.18 & 1.61 \\
 Synthetic compact ACT ensemble & 2.02 & 3.37 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 All measured inference times fit within the 20 ms control budget;
 the small MLP was faster on CPU in this benchmark, and GPU
