@@ -351,7 +351,7 @@ def build_peg_in_hole_xml(
     ET.SubElement(
         asset,
         "material",
-        {"name": "peg_mat", "rgba": "0.85 0.25 0.18 1.0", "specular": "0.4", "shininess": "0.3"},
+        {"name": "peg_mat", "rgba": "0.85 0.25 0.18 0.65", "specular": "0.4", "shininess": "0.3"},
     )
     ET.SubElement(
         asset,
@@ -1183,7 +1183,7 @@ class KinovaPegInHoleEnv(RobotBackend):
         if obs.contact.peg_bottom_contact:
             return EpisodeStatus.SUCCESS, info
 
-        if self._step_index >= crit.max_episode_steps:
+        if crit.max_episode_steps and self._step_index >= crit.max_episode_steps:
             return EpisodeStatus.FAILURE_TIMEOUT, info
 
         return EpisodeStatus.RUNNING, info

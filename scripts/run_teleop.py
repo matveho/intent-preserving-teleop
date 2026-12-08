@@ -28,7 +28,7 @@ from sensor_msgs.msg import Joy
 from intent_preserving_teleop.collection import CollectionSession
 from intent_preserving_teleop.curriculum import apply_profile
 from intent_preserving_teleop.haptics import HapticFeedback, contact_force
-from intent_preserving_teleop.operator_ui import DisplayProcess
+from intent_preserving_teleop.operator_ui import BLENDING_MODES, DisplayProcess
 from intent_preserving_teleop.schema import CartesianCommand, EpisodeConfig
 from intent_preserving_teleop.simulation import KinovaPegInHoleEnv
 from intent_preserving_teleop.shared_control import SharedControl
@@ -120,6 +120,10 @@ def main():
                               if not read_rating(args.evaluation_protocol.parent, meta["episode_id"])]
     policy = shared = SharedControl(root)
     workspace = "test"
+    testing = not evaluation_protocol
+    testing_active, testing_status = False, None
+    show_vectors = not evaluation_protocol
+    policy_vector, last_preview = np.zeros(3), 0.0
     # keep demonstrations separate from assisted trials
     sessions = {
         "test": CollectionSession(args.episodes_dir if evaluation_protocol else root / "data/shared_autonomy/pilot/episodes", args.operator, "evaluation" if evaluation_protocol else "practice", root),
@@ -129,6 +133,8 @@ def main():
     for name, profile in (("test", "robust"), ("train", "varied")):
         config = apply_profile(EpisodeConfig(), profile)
         config.success_criteria.max_episode_steps = round(30 * config.control_limits.control_hz)
+        if name == "test" and testing:
+            config.success_criteria.max_episode_steps = 0
         seed = sessions[name].last_seed(default=40000 if name == "test" else 0)
         if name == "test" and args.seed is not None:
             seed = args.seed
@@ -156,6 +162,7 @@ def main():
         if feedback:
             feedback.strength = feedback_force / 0.8
     reposition = failure_preview = False
+    success_started = None
     last_key_events = {}
 
     # record the active control settings
@@ -163,6 +170,7 @@ def main():
         session.teleop_settings = dict(
             auto_precision=mapper.auto_precision, precision=mapper.precision,
             mapping="wall-v1", force_feedback=feedback_enabled, feedback_limit_n=feedback_force,
+            motion_vectors=show_vectors,
             **({"shared_autonomy": shared.metadata()} if shared else {}),
         )
         if evaluation_protocol and workspace == "test" and evaluation_index:
@@ -178,14 +186,19 @@ def main():
         return sample is not None and 0 <= time.monotonic() - sample.received_at <= mapper.timeout
 
     # hold position and clear feedback
-    def hold():
+    def hold(clear_cue=True):
+        nonlocal success_started
+        if clear_cue:
+            success_started = None
         env.hold()
-        if feedback:
+        if feedback and success_started is None:
             feedback.set_force()
 
     # reset the scene and pen reference
     def reset_trial(rotation=False):
-        nonlocal obs, mapper, reposition, failure_preview, next_tick
+        nonlocal obs, mapper, reposition, failure_preview, next_tick, last_preview
+        policy_vector[:] = 0
+        last_preview = 0.0
         obs = env.reset(seed=seed, config=config)
         precision, automatic = mapper.precision, mapper.auto_precision
         mapper = PoseTeleop(config.control_limits)
@@ -217,6 +230,7 @@ def main():
         while rclpy.ok() and display.is_running():
             desktop_locked, display_stalled = display.locked, display.stalled
             if desktop_locked:
+                testing_active = False
                 failure_preview = False
                 hold()
                 session.finish("aborted", "Desktop locked during recording")
@@ -248,21 +262,33 @@ def main():
                         setups[workspace] = config, seed
                         policy.suspend("mode changed")
                         workspace, session = value, sessions[value]
+                        testing = workspace == "test" and not evaluation_protocol
+                        testing_active, testing_status = False, None
                         shared = policy if workspace == "test" else None
                         config, seed = setups[workspace]
                         reset_trial(rotation=True)
                         session.outcome, session.outcome_detail, session.message = "ready", "", ""
-                    elif name == "assistance" and shared:
+                    elif name == "assistance" and shared and not evaluation_protocol:
                         shared.enabled = bool(value)
                         shared.fault = ""
                         shared.reset()
                         hold()
                         if fresh(sample):
                             mapper.reanchor(sample, obs, rotation=True)
-                    elif name == "blending" and shared:
+                        configure_session()
+                    elif name == "blending" and shared and not evaluation_protocol:
                         shared.blending = value
+                        shared.reset()
+                        hold()
+                        if fresh(sample):
+                            mapper.reanchor(sample, obs, rotation=True)
+                        configure_session()
                     elif name == "assistance_weight" and shared:
                         shared.weight = float(np.clip(value, 0, shared.plan["assistance"]["maximum_weight"]))
+                    elif name in ("full_confidence", "full_agreement", "full_proximity") and shared:
+                        shared.full_weights[name.removeprefix("full_")] = float(np.clip(value, 0, 1))
+                    elif name == "show_vectors" and not evaluation_protocol:
+                        show_vectors = bool(value)
                     elif name == "feedback_force":
                         feedback_force = float(np.clip(value, 0, 0.8))
                         if feedback:
@@ -282,9 +308,12 @@ def main():
                     if isinstance(event, tuple):
                         continue
                 if event == "hardware_stop":
+                    testing_active = False
                     failure_preview = False
                     policy.suspend("stopped")
                     session.discard()
+                    if testing:
+                        session.outcome = "stopped"
                     feedback_enabled, reposition = False, True
                     hold()
                     configure_session()
@@ -295,14 +324,16 @@ def main():
                     session.message = "Stop the trial before changing control settings."
                     continue
                 # debounce keyboard and pen shortcuts
-                if event in (32, 65, 66, 72, 78, 80, 82, 83, 88):
+                if event in (32, 48, 49, 50, 51, 52, 65, 66, 72, 78, 80, 82, 83, 88):
                     event_time = time.monotonic()
                     if event_time - last_key_events.get(event, 0) < 0.7:
                         continue
                     last_key_events[event] = event_time
-                if event in (49, 50, 51, 52, 53, 54):
-                    display.select_camera(("overview", "alignment", "diagonal", "front", "wrist", "side")[event - 49])
-                elif event == 66 and shared and not evaluation_protocol:
+                if event in range(290, 296):
+                    display.select_camera(("overview", "alignment", "diagonal", "front", "wrist", "side")[event - 290])
+                elif event in range(49, 53) and shared and not evaluation_protocol:
+                    events.put(("blending", tuple(BLENDING_MODES.values())[event - 49]))
+                elif event in (48, 66) and shared and not evaluation_protocol:
                     events.put(("assistance", not shared.enabled))
                 elif event == 72 and feedback:
                     feedback_enabled = not feedback_enabled
@@ -320,18 +351,28 @@ def main():
                     mapper.auto_precision = not mapper.auto_precision
                     configure_session()
                 elif event == 83:
+                    testing_active = False
                     failure_preview = False
                     policy.suspend("stopped")
                     session.finish("aborted", "Operator stopped and retained this attempt")
+                    if testing:
+                        session.outcome, session.outcome_detail, session.message = "stopped", "", ""
                     hold()
                 elif event == 80 and fresh(sample):
                     mapper.reanchor(sample, obs, not mapper.precision)
                 elif event in (78, 82):
+                    if testing and event == 82:
+                        if session.outcome in ("success", "failure"):
+                            session.outcome = "running" if testing_active else "ready"
+                            session.outcome_detail, session.message = "", ""
+                        success_started = None
+                        continue
                     if evaluation_protocol and evaluation_ratings:
                         continue
                     if evaluation_protocol and not evaluation_index:
                         event = 78
                     failure_preview = False
+                    testing_active = False
                     policy.reset()
                     policy.fault = ""
                     hold()
@@ -356,8 +397,12 @@ def main():
                         shared.fault = ""
                     reset_trial()
                     configure_session()
-                    session.start(env)
-                elif event == 88:
+                    if testing:
+                        testing_active, testing_status = True, None
+                        session.outcome, session.outcome_detail, session.message = "running", "", ""
+                    else:
+                        session.start(env)
+                elif event == 88 and not testing:
                     failure_preview = False
                     policy.suspend("discarded")
                     session.discard()
@@ -374,12 +419,14 @@ def main():
                 human = CartesianCommand.zero(timestamp=now, source="human")
                 human.clutch_engaged = False
             command = human
+            predicted = False
             active = (not desktop_locked and not display_stalled and command is not None
-                      and (session.writer is not None or failure_preview))
+                      and (testing_active or session.writer is not None or failure_preview))
             if shared:
                 if active and not reposition and not failure_preview and not shared.fault:
                     try:
                         command = shared.blend(human, obs, config.control_limits.control_dt, human_intent)
+                        predicted = shared.enabled and human.clutch_engaged
                         # recheck the device after inference
                         if not fresh(node.snapshot()) or time.monotonic() - human.timestamp > mapper.timeout:
                             raise RuntimeError("PHANToM pose expired during inference")
@@ -391,6 +438,27 @@ def main():
                 else:
                     shared.suspend("hold" if reposition else "waiting")
                 active = active and not shared.fault
+            vectors = None
+            if show_vectors and not desktop_locked and not display_stalled:
+                if policy.fault:
+                    policy_vector[:] = 0
+                elif predicted and active:
+                    policy_vector[:] = shared.telemetry["policy_action"][:3]
+                    last_preview = now
+                elif not policy.fault and now - last_preview >= 0.05:
+                    # preview only when inference was not already used for control
+                    try:
+                        policy_vector[:] = policy.predict(obs)["action"][:3]
+                    except (RuntimeError, ValueError, KeyError):
+                        policy_vector[:] = 0
+                    last_preview = now
+                vectors = np.array([
+                    human.linear if human is not None and human.clutch_engaged else np.zeros(3),
+                    policy_vector,
+                    command.linear if active and not reposition else np.zeros(3),
+                ])
+                if predicted and active and shared.blending == "guided":
+                    vectors[0] = shared.telemetry["human_action"][:3]
             if active:
                 recording, before = bool(session.writer), obs
                 result = env.step(command)
@@ -399,27 +467,41 @@ def main():
                     auto_precision=mapper.auto_precision, precision=mapper.precision,
                     gain=mapper.current_gain, force_feedback=feedback_enabled,
                     feedback_limit_n=feedback_force,
+                    motion_vectors=show_vectors,
                 )
                 if shared:
                     result.info["shared_autonomy"] = shared.telemetry.copy()
-                    if not result.done:
+                    if not result.done or testing:
                         shared.follow(mapper, config.control_limits.control_dt, config.control_limits)
+                if testing:
+                    status = result.status.value
+                    if result.done and status != testing_status and session.outcome == "running":
+                        session.outcome = "success" if status == "success" else "failure"
+                        session.outcome_detail = status.removeprefix("failure_").replace("_", " ")
+                        if status == "success" and feedback_enabled:
+                            success_started = time.monotonic()
+                    testing_status = status
                 if recording:
                     if result.done:
                         hold()
                     session.append(before, result, human, command, sample, now,
                         feedback_force=feedback.command.copy() if feedback else None)
+                    if result.status.value == "success" and feedback_enabled:
+                        success_started = time.monotonic()
                     if result.done and result.status.value.startswith("failure"):
                         # allow unrecorded manual motion after failure
                         failure_preview = True
                         mapper.reanchor(sample, obs)
-                if shared and result.done:
+                if shared and result.done and not testing:
                     shared.suspend("trial ended")
                 if feedback:
-                    feedback.set_force(contact_force(env, mapper.device_to_base)
+                    force = contact_force(env, mapper.device_to_base)
+                    if shared and shared.enabled and shared.blending == "guided" and shared.telemetry.get("insertion_blocked"):
+                        force[2] += 0.4
+                    feedback.set_force(force
                         if feedback_enabled and not reposition and not (recording and result.done) else None)
             else:
-                hold()
+                hold(clear_cue=False)
                 if session.writer and display_stalled:
                     session.finish("failure_display_loss", "Display stopped responding")
                     failure_preview = False
@@ -427,12 +509,23 @@ def main():
                     session.finish("failure_comm_loss", "missing, stale, or invalid device pose")
                     failure_preview = True
                 env.data.qvel[:] = 0
+            # two short vertical taps after a successful trial
+            if feedback and success_started is not None:
+                elapsed = time.monotonic() - success_started
+                if elapsed >= 0.8 or not feedback_enabled or reposition or desktop_locked or display_stalled or not fresh(sample):
+                    success_started = None
+                    feedback.set_force()
+                else:
+                    phase = elapsed % 0.4
+                    pulse = 0.45 * np.sin(np.pi * phase / 0.3) if phase < 0.3 else 0.0
+                    feedback.set_force(np.array([0.0, pulse, 0.0]))
             display.publish(
                 env, obs, session, precision=mapper.precision, seed=seed,
                 reposition=reposition, feedback=feedback_enabled, auto_precision=mapper.auto_precision,
                 profile=config.domain_randomization.profile,
                 wall_position=config.domain_randomization.wall_position,
                 shared=shared.telemetry if shared else None, workspace=workspace,
+                vectors=vectors, show_vectors=show_vectors,
                 evaluation=bool(evaluation_protocol),
                 evaluation_prompt=(evaluation_ratings[0] if evaluation_ratings else
                                    session.last_path.stem if evaluation_protocol and session.last_path else None),

@@ -6,7 +6,12 @@
   ],
   "assistance": {
     "initial_weight": 0.3,
-    "maximum_weight": 0.5,
+    "maximum_weight": 1.0,
+    "full": {
+      "maximum_weight": 0.85,
+      "confidence_scale": 1.0,
+      "weights": {"confidence": 1.0, "agreement": 1.0, "proximity": 1.0}
+    },
     "proximity": {
       "far_distance_m": 0.1,
       "near_distance_m": 0.02,
