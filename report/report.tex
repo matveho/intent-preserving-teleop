@@ -1,48 +1,29 @@
-\documentclass[10pt,twocolumn]{article}
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
 
-\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,array}
-\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
-
-\setlength{\parindent}{1em}
-\setlength{\parskip}{0pt}
-\setlength{\emergencystretch}{2em}
-
-\renewcommand{\thesection}{\Roman{section}}
-\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
-
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}
-  {1.5ex plus 0.5ex minus 0.2ex}{0.8ex}
-  {\normalfont\small\bfseries\scshape\centering}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}
-  {1.2ex plus 0.4ex minus 0.2ex}{0.6ex}
-  {\normalfont\small\bfseries\centering}}
-\makeatother
-
-\renewenvironment{abstract}
-  {\small\noindent\textbf{\abstractname---}\ignorespaces}
-  {\par}
+\renewcommand{\ttdefault}{cmtt}
 
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\clip}{clip}
 
-\title{\textbf{
+\title{\LARGE \bf
     Intent-Preserving Learned Policy Arbitration for Contact-Rich Manipulation under Teleoperation
-}}
-\author{
-    Matvey Okoneshnikov
-    \and Dominik Vrbanek
-    \and Graeme Aniskowicz
 }
-\date{CMPUT 312 Final Project\\December 2026}
+\author{
+    Matvey Okoneshnikov$^{*}$, Dominik Vrbanek$^{*}$, and
+    Graeme Aniskowicz$^{*}$
+    \thanks{$^{*}$CMPUT 312 Final Project, December 2026}
+}
 
 \begin{document}
 \maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
 
 \begin{abstract}
 We developed a PHANToM teleoperation and imitation-learning pipeline
