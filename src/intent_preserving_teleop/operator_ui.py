@@ -14,7 +14,7 @@ import numpy as np
 from .curriculum import PROFILES
 from .task_state import task_metrics
 
-BLENDING_MODES = {"Fixed": "fixed", "Proximity": "proximity", "Full": "full", "Cheat mode": "guided"}
+BLENDING_MODES = {"Fixed": "fixed", "Proximity": "proximity", "Full": "full", "Guided": "guided"}
 VECTOR_COLORS = {"Human": (0.0, 0.85, 1.0, 1.0), "Policy": (1.0, 0.15, 0.75, 1.0),
                  "Blended": (1.0, 0.70, 0.0, 1.0)}
 VECTOR_SCALE = 1.0  # 0.1 m/s draws a 10 cm arrow
@@ -32,6 +32,7 @@ def motion_vectors(scene, origin, vectors):
             continue
         geom = scene.geoms[scene.ngeom]
         mujoco.mjv_initGeom(geom, mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), origin, np.eye(3).ravel(), color)
+        geom.rgba[3] = 0.99  # keep arrows visible through the peg
         mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_ARROW, min(0.001, length * 0.06),
                              origin, origin + VECTOR_SCALE * velocity)
         scene.ngeom += 1

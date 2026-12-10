@@ -9,7 +9,6 @@ from scipy.spatial.transform import Rotation
 
 from .schema import CartesianCommand
 from .learning import ACTEnsemble
-from .task_state import rotation, task_metrics
 
 
 # interpolate authority by distance to the opening
@@ -53,10 +52,15 @@ class SharedControl:
         self.full_weights = self.full["weights"].copy()
         self.enabled = True
         self.fault = ""
-        self.reset()
+        self.reset("right")
 
     # reset histories and the assistance ramp
-    def reset(self):
+    def reset(self, wall=None):
+        if wall is not None:
+            self.insertion_axis = np.array({"right": (0, -1, 0), "left": (0, 1, 0),
+                                            "back": (1, 0, 0), "front": (-1, 0, 0)}[wall], dtype=float)
+        self.guided_ready = False
+        self.guided_settled = 0.0
         self.ensemble.reset()
         self.alpha = 0.0
         self.override_until = 0.0
@@ -88,7 +92,8 @@ class SharedControl:
             self.operator_motion[:] = 0
         elif sample.received_at > previous.received_at:
             dt = max(0.002, sample.received_at - previous.received_at)
-            linear = mapper.current_gain * mapper.translation_scale * (
+            gain = (0.2 if mapper.precision else 1.0) if self.blending == "guided" else mapper.current_gain
+            linear = gain * mapper.translation_scale * (
                 mapper.device_to_base @ ((sample.position - previous.position) / mapper.device_span)
             ) / dt
             turn = Rotation.from_quat(sample.quaternion_xyzw) * Rotation.from_quat(previous.quaternion_xyzw).inv()
@@ -106,16 +111,6 @@ class SharedControl:
         policy = np.asarray(prediction["action"], dtype=float).reshape(6).copy()
         if not np.isfinite(policy).all() or not np.isfinite(prediction["uncertainty"]):
             raise ValueError("Nonfinite policy prediction")
-        if self.blending == "guided":
-            frame = rotation(observation.hole_quat)
-            axis = -frame[:, 2]
-            policy[:3] -= axis * (axis @ policy[:3])
-            metrics = task_metrics(observation)
-            # trim residual policy error near the opening
-            trim = 3.0 * np.clip((metrics["insertion_depth_m"] + 0.05) / 0.025, 0, 1)
-            policy[:3] -= trim * (frame[:, :2] @ observation.peg_to_hole_local[:2])
-            policy[3:] += trim * np.cross(rotation(observation.peg_quat)[:, 2], axis)
-            prediction.update(metrics=metrics, trim=float(trim))
         prediction.update(action=policy, inference_ms=(time.monotonic() - start) * 1000)
         return prediction
 
@@ -130,6 +125,7 @@ class SharedControl:
                                   policy_action=[0.0] * 6, uncertainty=None, inference_ms=0.0,
                                   full_weights=self.full_weights.copy())
             self.alpha = 0.0
+            self.guided_ready, self.guided_settled = False, 0.0
             return human
 
         prediction = self.predict(observation)
@@ -137,28 +133,28 @@ class SharedControl:
         vector = human.as_vector()
         intent = vector if operator_motion is None else operator_motion
 
-        # cheat mode :)
+        # human controls depth while the policy aligns
         if self.blending == "guided":
-            axis = -rotation(observation.hole_quat)[:, 2]
-            metrics, trim = prediction["metrics"], prediction["trim"]
-            near = metrics["insertion_depth_m"] > -0.025
-            aligned = metrics["lateral_error_m"] < 0.001 and metrics["tilt_error_rad"] < 0.035
-            blocked = near and not aligned
-
+            axis = self.insertion_axis
+            forward = float(axis @ policy[:3])
+            lateral = policy[:3] - axis * forward
+            # require quiet policy corrections before allowing insertion
+            threshold = 1.5 if self.guided_ready else 1.0
+            settled = bool(np.linalg.norm(lateral) < 0.002 * threshold
+                       and np.linalg.norm(policy[3:]) < 0.04 * threshold and forward > 0.0005)
+            self.guided_settled = self.guided_settled + dt if settled else 0.0
+            self.guided_ready = settled and (self.guided_ready or self.guided_settled >= 0.2)
             # pen forward maps to (-y) independently of the target wall
-            slow = metrics["insertion_depth_m"] > -(0.05 if self.guided_gain > 1 else 0.025)
-            speed = self.guided_gain * float(np.clip(-intent[1], -0.04, 0.008 if slow else 0.04))
-            if blocked and speed > 0:
+            speed = self.guided_gain * float(np.clip(-intent[1], -0.04, 0.04))
+            speed = min(speed, max(0.0, forward))  # do not outrun the policy
+            if not self.guided_ready and speed > 0:
                 speed = 0.0
-                self.operator_motion[1] = 0.0
             self.alpha = min(1.0, self.alpha + dt)
-            action = self.alpha * policy
+            action = self.alpha * np.r_[lateral, policy[3:]]
             action[:3] += axis * speed
-
-            # logging
             self.telemetry = dict(enabled=True, weight=1.0, alpha=self.alpha, blending="guided",
-                target_weight=1.0, reason="Depth control" if aligned else "Aligning",
-                insertion_blocked=blocked, alignment_ready=aligned, alignment_correction_gain=float(trim),
+                target_weight=1.0, reason="Ready to insert" if self.guided_ready else "Aligning",
+                insertion_blocked=not self.guided_ready, alignment_ready=self.guided_ready,
                 human_gain=self.guided_gain, human_action=np.r_[axis * speed, np.zeros(3)].tolist(),
                 policy_action=policy.tolist(),
                 uncertainty=float(prediction["uncertainty"]), inference_ms=prediction["inference_ms"],

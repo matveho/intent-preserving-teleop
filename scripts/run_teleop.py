@@ -199,6 +199,7 @@ def main():
         nonlocal obs, mapper, reposition, failure_preview, next_tick, last_preview
         policy_vector[:] = 0
         last_preview = 0.0
+        policy.reset(config.domain_randomization.wall_position)
         obs = env.reset(seed=seed, config=config)
         precision, automatic = mapper.precision, mapper.auto_precision
         mapper = PoseTeleop(config.control_limits)
