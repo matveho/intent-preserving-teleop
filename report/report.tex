@@ -547,6 +547,19 @@ The evaluated ensemble command is the arithmetic mean of the
 members' temporally aggregated actions; the optional
 opposing-command rejection rule is disabled for these runs.
 
+\subsection{Share-control modes and operator override}
+The teleoperation interface provides the operator with a choice of four shared-control modes.
+In fixed mode, the operator selects a constant policy weight(between 0 and 0.5) for the entire episode.
+In proximity mode, the requested weight increases smoothly from 0.30 when the peg is at least 100 mm 
+from the opening to 0.85 within 20 mm. In full mode, the maximum weight is 0.85 and is reduced by 
+ensemble confidence, directional agreement between the operator and policy motion, and task-relative proximity.
+Our model can indepently configure these thre factors, but for our our experiments we assign an equal weight to each.
+Insert equation?(or is text fine)
+
+For fixed, proximity, and full modes, the applied weight .....
+
+Guided mode...
+
 
 \section{Training Procedure}
 
@@ -811,8 +824,11 @@ a target success rate.
 \subsection{Human-in-the-loop pilot}
 
 We conducted a small human-in-the-loop pilot comparing direct
-teleoperation with aggressive proximity assistance. Success was
-identical at 6/10 trials in each condition, with four collision
+teleoperation with 'aggressive' proximity assistance. 
+The assisted pilot condition used proximity blending, with policy
+authority increasing from 30\% at 100 mm to 85\% within 20 mm;
+the study did not compare fixed, full, or guided blending.
+Success was identical at 6/10 trials in each condition, with four collision
 failures in each. Mean trial duration, including failed attempts,
 was 6.1 s shorter with assistance; among successful trials, the
 mean was 5.9 s shorter. Pooled lateral error was higher with
@@ -1041,7 +1057,18 @@ reserved evaluation configurations.
 
 \section{Future Work}
 
-Future work here.
+Future work should first validate the teleoperation and shared-control 
+on a physical Kinova Gen3 robot, including the safety and contact beaviour
+that cannot be established by the present simulator-only study. 
+Bridging the sim-to-real gap will require additional perception, state estimation, and
+robustness to unmodeled dynamics. The current task-relative representation 
+will need to be extended to include joint posture and global target placement,
+and the policy will need to be trained to handle multiple targets and
+use visual feedback to select the intended target. 
+The arbitration modes also warrant futher study, where we would like to 
+explore multiple operators, different blending strategies, and the effect 
+of ensemble disagreement on operator trust and performance. 
+
 
 \section{Conclusion}
 

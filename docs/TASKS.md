@@ -96,9 +96,9 @@
   - Log both signals and validate stable shared-control insertion.
   - **Handoff to Dominik.**
 
-## 7. Evaluation (old for reference) - Dominik
+~~## 7. Evaluation (old for reference) - Dominik~~
 
-- [ ]  **Define the protocol and automate metrics** `M` — **Protocol Nov 29 [Sunday]; metrics Nov 30 [Monday]**:
+- []  **Define the protocol and automate metrics** `M` — **Protocol Nov 29 [Sunday]; metrics Nov 30 [Monday]**:
 
   - identical held-out configurations, operator instructions, and termination rules across modes.
   - Each trial produces success, completion time, final position error, contact/collision events, path length, and operator corrections/interventions.
@@ -112,14 +112,14 @@
 
 ## 7. Updated Evaluation task — Dominik
 
-- [ ] **Run a small randomized pilot** `S` — **before final report**:
+- [X] **Run a small randomized pilot** `S` — **before final report**:
   - Compare two conditions: direct control (no policy assistance) and aggressive shared autonomy.
   - Run 20 trials total: 10 per condition, using the same task setup and instructions. Randomize the order, keeping the count balanced.
   - Keep the control UI available, but hide its mode and assistance indicators from Graeme where practical. The evaluator records which condition was used.
   - After each trial, ask Graeme to rate ease of use on a 1–5 scale and add an optional short comment.
   - Record condition, success/failure, completion time, and final position error for each trial. Keep failed and interrupted attempts, with a brief reason.
 
-- [ ] **Summarize the pilot** `S`:
+- [X] **Summarize the pilot** `S`:
   - Report success/error counts, completion time, final position error, and ease-of-use ratings by condition.
   - Include the limitations of the small sample; treat results as an initial comparison, not a conclusive study.
 
