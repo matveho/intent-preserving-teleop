@@ -1,0 +1,138 @@
+[
+  {
+    "file": "sequences/guided-policy-only-rollout.png",
+    "title": "Guided insertion sequence",
+    "alternatives": [
+      "sequences/guided-policy-only-rollout.pdf"
+    ],
+    "source_video": "videos/guided-policy-only-rollout.mp4",
+    "source_sha256": "259b3f47124572733f265cda2708b5886a52b079c3e59ecbe12ad655e564a80c",
+    "frames": [
+      0,
+      60,
+      108,
+      140,
+      190,
+      259
+    ],
+    "times_s": [
+      0.0,
+      6.0,
+      10.8,
+      14.0,
+      19.0,
+      25.9
+    ],
+    "fps": 10.0,
+    "selection": "Equal increments of 80 percent normalized peg motion averaged across controllers and 20 percent elapsed time excluding the terminal hold",
+    "peg_motion_pixels": [
+      35.06945734130435,
+      36.63623922232309,
+      41.771775412653746,
+      39.572926106114444,
+      33.84156423327305
+    ]
+  },
+  {
+    "file": "sequences/autonomous-routine-comparison.png",
+    "title": "Autonomous insertion sequence",
+    "alternatives": [
+      "sequences/autonomous-routine-comparison.pdf"
+    ],
+    "source_video": "videos/autonomous-routine-comparison.mp4",
+    "source_sha256": "915ae56b6a53b491d0897aa77df072dda0b28886a942dc57a2c3110616110b94",
+    "frames": [
+      0,
+      24,
+      60,
+      88,
+      140,
+      333
+    ],
+    "times_s": [
+      0.0,
+      1.2,
+      3.0,
+      4.4,
+      7.0,
+      16.65
+    ],
+    "fps": 20.0,
+    "selection": "Equal increments of 80 percent normalized peg motion averaged across controllers and 20 percent elapsed time excluding the terminal hold",
+    "peg_motion_pixels": [
+      78.54654431286414,
+      81.97518082882445,
+      89.14884014867732,
+      78.39210761521579,
+      58.29623054526982
+    ]
+  },
+  {
+    "file": "sequences/autonomous-recovery-comparison.png",
+    "title": "Autonomous recovery sequence",
+    "alternatives": [
+      "sequences/autonomous-recovery-comparison.pdf"
+    ],
+    "source_video": "videos/autonomous-recovery-comparison.mp4",
+    "source_sha256": "c7726b5e0ed49208ff64345602d324460e192f711adb1e154898387106ec8b54",
+    "frames": [
+      0,
+      36,
+      52,
+      72,
+      168,
+      316
+    ],
+    "times_s": [
+      0.0,
+      1.8,
+      2.6,
+      3.6,
+      8.4,
+      15.8
+    ],
+    "fps": 20.0,
+    "selection": "Equal increments of 80 percent normalized peg motion averaged across controllers and 20 percent elapsed time excluding the terminal hold",
+    "peg_motion_pixels": [
+      43.81294880898212,
+      56.31992215715323,
+      62.22885975289547,
+      39.607912812287005,
+      50.47749273853377
+    ]
+  },
+  {
+    "file": "sequences/autonomous-recovery-failure.png",
+    "title": "Recovery failure sequence",
+    "alternatives": [
+      "sequences/autonomous-recovery-failure.pdf"
+    ],
+    "source_video": "videos/autonomous-recovery-failure.mp4",
+    "source_sha256": "5886d1bca0c3952cf0b4ab9b38f849d529956484d12b60114c87a6a0816f4148",
+    "frames": [
+      0,
+      24,
+      60,
+      100,
+      172,
+      328
+    ],
+    "times_s": [
+      0.0,
+      1.2,
+      3.0,
+      5.0,
+      8.6,
+      16.4
+    ],
+    "fps": 20.0,
+    "selection": "Equal increments of 80 percent normalized peg motion averaged across controllers and 20 percent elapsed time excluding the terminal hold",
+    "peg_motion_pixels": [
+      35.33510508766533,
+      38.07878710134848,
+      48.55078071096411,
+      19.427330137982377,
+      48.380648082866
+    ]
+  }
+]
