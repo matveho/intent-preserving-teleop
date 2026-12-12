@@ -1,0 +1,38 @@
+{
+  "raw_episodes": 471,
+  "eligible_direct_demonstrations": 54,
+  "groups": {
+    "horizontal": {
+      "successful_episodes": 50,
+      "training_episodes": 40,
+      "validation_episodes": 10,
+      "control_samples": 44235,
+      "recorded_minutes": 14.745000000000001,
+      "profiles": {
+        "varied": 30,
+        "robust": 20
+      },
+      "mappings": {
+        "incremental-floor-up-forward-v10": 50
+      }
+    },
+    "top": {
+      "successful_episodes": 4,
+      "training_episodes": 3,
+      "validation_episodes": 1,
+      "control_samples": 3924,
+      "recorded_minutes": 1.308,
+      "profiles": {
+        "easy": 2,
+        "standard": 2
+      },
+      "mappings": {
+        "incremental-floor-up-forward-v10": 2,
+        "incremental-floor-continuous-v13": 2
+      }
+    }
+  },
+  "retained_valid_failures": 158,
+  "excluded_raw_episodes": 208,
+  "raw_recordings_unchanged": true
+}

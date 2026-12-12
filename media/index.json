@@ -1,0 +1,727 @@
+{
+  "created": "2026-12-11T22:19:14.313413-06:00",
+  "repository_revision": "874a9cffb6dbfb5b662fc63b95c89b68c05ad00d",
+  "counts": {
+    "figures": 48,
+    "videos": 0
+  },
+  "capture_method": "Actual application widgets and MuJoCo viewer captured on a private virtual X11 display. Standalone scenes rendered by MuJoCo. New control inputs were scripted; historical raw data was read only.",
+  "items": [
+    {
+      "file": "screenshots/workspace-guided-aligning.png",
+      "title": "Guided workspace: policy corrects alignment",
+      "caption": "Actual software screenshot with main diagonal camera, control panel and two alignment cameras. Replayed state from a new scripted guided rollout; the Aligning readout indicates insertion is gated. No physical PHANToM input was used.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F01",
+      "bytes": 544916,
+      "sha256": "57ea783e2b8018d0be28e917c5cbe40023978ea05bda02bfa2b249c2f9e3e178",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/workspace-guided-ready.png",
+      "title": "Guided workspace: ready to insert",
+      "caption": "The same genuine UI at a distinct gate-open state near the opening. Ready to insert is computed from quiet policy corrections, not an explicit geometric alignment test.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F02",
+      "bytes": 541202,
+      "sha256": "72eda97cc950debb1a0aee597d8d0f4d001923bd1d2e1bec2dd149e37a4278d3",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/workspace-guided-success.png",
+      "title": "Guided insertion: success feedback",
+      "caption": "Actual terminal state of the scripted robust seed 42029 rollout: success at 25.82 simulation seconds. Both the control panel and alignment cameras display SUCCESS.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F03",
+      "bytes": 534647,
+      "sha256": "3f9197f45afa931b1a1ac74d71cca579ed990b1e79dd8a8f806e34fe776b500f",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/alignment-and-depth-cameras.png",
+      "title": "Two complementary alignment cameras",
+      "caption": "Actual AlignmentViews window during insertion. The front view exposes lateral error; the transparent target in the depth view reveals insertion depth. Robot links are hidden in these helper cameras.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F04",
+      "bytes": 82738,
+      "sha256": "3acbcd5134374c87adbc9a48f54c7d07322b2068e5936b277530d560fdc38bb3",
+      "width": 640,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-fixed-panel.png",
+      "title": "Testing controls: Fixed",
+      "caption": "Actual testing panel after a short scripted policy-following intent. Readouts come from the current controller. This is an interface illustration, not a human performance trial.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F05",
+      "bytes": 30709,
+      "sha256": "df05a532adbe6b22674084775f9c8c9a1de9158ae57c394d84214051aa70cf45",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-proximity-panel.png",
+      "title": "Testing controls: Proximity",
+      "caption": "Actual testing panel after a short scripted policy-following intent. Readouts come from the current controller. This is an interface illustration, not a human performance trial.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F06",
+      "bytes": 29725,
+      "sha256": "4f56504611641574a6f83fd24d9b410aff73192466c410e117b0b3b6aa0300c8",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-full-panel.png",
+      "title": "Testing controls: Full",
+      "caption": "Actual testing panel after a short scripted policy-following intent. Readouts come from the current controller. This is an interface illustration, not a human performance trial.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F07",
+      "bytes": 45888,
+      "sha256": "782107f9c98f5b95f746155eba68cc3462a40f8d8f05f095dc59308cc1ae0895",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-direct-panel.png",
+      "title": "Testing controls: Direct",
+      "caption": "Actual testing panel after a short scripted policy-following intent. Readouts come from the current controller. This is an interface illustration, not a human performance trial.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F08",
+      "bytes": 31132,
+      "sha256": "3a74636bfd5a1d8b8cc362c72a7cf2b82da83c8db725b90d13e4e51770db6dd7",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/controls-feedback-vectors-cameras.png",
+      "title": "Controls: precision, feedback and visualization",
+      "caption": "Actual Controls tab. Force feedback is unavailable in this capture because no physical device is connected to the capture process; the grey force slider is intentional. Camera and vector controls remain visible.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F09",
+      "bytes": 33313,
+      "sha256": "7fd441dfca6de629ac67aa8a9d34d6d60bb10c2776ed8fa5103b469aaca737ac",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/training-collection-panel.png",
+      "title": "Training: demonstration collection controls",
+      "caption": "Actual Training tab presented with the frozen dataset count of 50 successful wall demonstrations. The count is supplied from the saved manifest; the UI is idle and no new demonstration is recorded during capture.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F10",
+      "bytes": 31397,
+      "sha256": "b27dce8c65fd3e561942911da2437253826735dd2533583facda454a972e512d",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/hold-and-reposition-panel.png",
+      "title": "Hold and reposition controls",
+      "caption": "Actual Controls tab with reposition/hold active, exposing Resume. This is an idle UI-state illustration; no physical device is being commanded.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F11",
+      "bytes": 33662,
+      "sha256": "64a4509f70dff946f1e9b398ef8b1a9ae42a1fcacc8b27927c3d239b36dd6b81",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/recorded-collision-ui-replay.png",
+      "title": "Recorded human collision, reconstructed in the UI",
+      "caption": "Replay of terminal logged joint readings from human pilot trial 3, Proximity-assisted, seed 60001. FAILED is the saved trial outcome. Pose is reconstructed with the current renderer from noisy encoder readings; this is not an original screenshot of the 7 December session.",
+      "source": "data/evaluation/run-20261207-164124/episodes/20261207T224232-aa5be466a5bc.jsonl; current UI renderer",
+      "section": "Software interface",
+      "id": "F12",
+      "bytes": 530050,
+      "sha256": "3845ae831ac0f44ecb737440d736bef2afb6d56665bcba54a120a6a1e5602d70",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/robot-workspace-overview.png",
+      "title": "Kinova Gen3 wall-insertion workspace",
+      "caption": "Wide camera view of the actual simulator before a scripted guided trial. The seven-joint arm carries a cylindrical peg toward the wall fixture.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F13",
+      "bytes": 545369,
+      "sha256": "9daec408a01ab927ce661d7ef48237025932767b4187f3c1484357bcc7395c03",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/peg-offset-before-alignment.png",
+      "title": "Initial offset before policy alignment",
+      "caption": "Target-facing close-up of the starting lateral displacement. Robot links are hidden as in the application alignment camera; the peg and target retain their actual poses.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F14",
+      "bytes": 153925,
+      "sha256": "d8877f411cfa6173209eb4d6a492237ee1d991433253feac4a3df6ca69e5299b",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/guided-lateral-correction.png",
+      "title": "Policy correction at the peg tip",
+      "caption": "Current policy-only guided controller correcting lateral error while insertion is gated. Magenta is the raw policy vector and orange the blended command; arrows use the application speed scale.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F15",
+      "bytes": 311503,
+      "sha256": "4141cbdca7e942a365a82aa8267bef460398687c05186b7fa34faed507fb33fc",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/approach-hole-lining.png",
+      "title": "Approaching the colored hole interior",
+      "caption": "Near-entry frame from the scripted rollout, showing the blue fixture, yellow interior lining and translucent orange peg.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F16",
+      "bytes": 241887,
+      "sha256": "0122faead7ae391970351483292d67dfa3e01a5b1385374ceb408fb663df22ef",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/insertion-cutaway.png",
+      "title": "Insertion depth in the transparent target",
+      "caption": "Actual MuJoCo state with target walls rendered translucent, matching the helper camera convention. Physics and contact geometry are unchanged; transparency is a display effect.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F17",
+      "bytes": 114558,
+      "sha256": "7abb70d3db50447cb68932ff569a1c426f0288237f90338454a4eb1adb305b5c",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/successful-bottom-contact.png",
+      "title": "Successful insertion at the inner base",
+      "caption": "Terminal state of the successful guided rollout, viewed through the fixture walls. The simulator reported success at 25.82 s.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F18",
+      "bytes": 114633,
+      "sha256": "be7b6d81fdbf48053e5d6b8719f0ae3a523b7e0cf935c24a004d6c7b0fb7d39b",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/peg-tip-alignment.png",
+      "title": "Peg aligned with the opening",
+      "caption": "End-on alignment view at successful insertion. Robot links are hidden so the peg tip and colored inner opening remain visible.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F19",
+      "bytes": 103041,
+      "sha256": "4ce92420bed1f7526e4990f55361a7c9cdf16a470462fcfd8afc4aae0f4dca4e",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/wrist-camera-view.png",
+      "title": "Limitation: the configured wrist view is occluded",
+      "caption": "Actual configured wrist-camera render during the approach, occluded by the tool/arm geometry. Use only to illustrate a camera-placement limitation. The deployed state-based policy does not consume camera images, so this view is not a policy input.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F20",
+      "bytes": 190389,
+      "sha256": "feb29e0ef2fd8bcc0f2673e870f9746af7addee3e9f6189c23d7158528da4780",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/human-policy-blended-vectors.png",
+      "title": "Human, policy and blended velocity vectors",
+      "caption": "Controller-output illustration at a genuine rollout state with a scripted intent containing a perpendicular correction. Cyan is that human intent, magenta raw policy output, orange the Full-mode blended command. Arrows originate at the peg tip with the application scale of 10 cm per 0.1 m/s. This single command is not an evaluated trial.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F21",
+      "bytes": 231939,
+      "sha256": "ff8573eddad8ab5e49d355248d80509dd91ae05952bd70a30f65014e772cf80c",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/demonstration-dataset.png",
+      "title": "The human dataset used to train the wall policy",
+      "caption": "Frozen manifest: 50 successful wall demonstrations, 44,235 control samples. Episode-level split prevents samples from the same episode appearing in train and validation. Phase labels are derived from recorded depth/contact/alignment.",
+      "source": "runs/campaign-20261205T221558/snapshot/data/splits/wall.json and referenced raw episodes",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/demonstration-dataset.pdf",
+        "plots/demonstration-dataset.svg"
+      ],
+      "id": "F22",
+      "bytes": 137223,
+      "sha256": "f07bd4a2728555ab49647877068411839d7dbec4965c983cdd11cf59a2a42515",
+      "width": 2683,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/demonstration-trajectories.png",
+      "title": "Recorded demonstrations converge toward the opening",
+      "caption": "All 50 frozen successful wall demonstrations, plotted in the hole frame. Lines are actual recorded peg positions; the second view separates approach from insertion. Blue is training and amber is held-out validation.",
+      "source": "runs/campaign-20261205T221558/snapshot/data/splits/wall.json and referenced episodes",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/demonstration-trajectories.pdf",
+        "plots/demonstration-trajectories.svg"
+      ],
+      "id": "F23",
+      "bytes": 621157,
+      "sha256": "f281c0de0e3e701539deaf9bd7ffb4bd3964680b7182b744f8cfd073f56559b1",
+      "width": 2184,
+      "height": 1222,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/recorded-randomization.png",
+      "title": "Randomization actually present in the demonstrations",
+      "caption": "Histograms use logged episode parameters, not the configured bounds alone. The frozen dataset contains 30 varied and 20 robust episodes; only robust episodes include randomized command latency.",
+      "source": "media/source-data/demonstrations.csv, derived from frozen episode metadata",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/recorded-randomization.pdf",
+        "plots/recorded-randomization.svg"
+      ],
+      "id": "F24",
+      "bytes": 110473,
+      "sha256": "9843ea78b123b76fb3c50cc213025bb2190d0ab03873ba8864136e7b16d8d092",
+      "width": 2465,
+      "height": 1014,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/data-scaling.png",
+      "title": "More data did not remove training variability",
+      "caption": "All three development repeats are shown for 10, 20 and 40 demonstrations. Lines connect means; both data selection and model initialization vary between repeats. This is not a controlled claim that added data reduces performance.",
+      "source": "runs/campaign-20261205T221558/deliverables/learning-curve.csv",
+      "section": "Training",
+      "alternatives": [
+        "plots/data-scaling.pdf",
+        "plots/data-scaling.svg"
+      ],
+      "id": "F25",
+      "bytes": 166793,
+      "sha256": "4212c658bf072a21105b34d1196327ce8d031cce71e6acfc6a5eff37b0aeea06",
+      "width": 2318,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/model-size-performance.png",
+      "title": "A larger model was not automatically a better policy",
+      "caption": "Chunked MLP uses 178,040 parameters and the deployed mixed ensemble 8,304,182; both achieved 100/100 routine successes. This figure compares the selected candidates, not a controlled architecture scaling experiment.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json; inference-benchmark.json",
+      "section": "Training",
+      "alternatives": [
+        "plots/model-size-performance.pdf",
+        "plots/model-size-performance.svg"
+      ],
+      "id": "F26",
+      "bytes": 115262,
+      "sha256": "8de9607783b2a6a5300facdc48074e8c830993187394b79d77aa781414f175c6",
+      "width": 2252,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/training-loss.png",
+      "title": "Training histories of the three deployed members",
+      "caption": "Original training logs show normalized train/validation prior-action L1 error. Selected checkpoint steps are 7,000 for ACT and 6,000 for each MLP; later logged updates were not the deployed checkpoints.",
+      "source": "runs/campaign-20261205T221558/results/wall-projected-{act,mlp,mlp-seed1}/metrics.jsonl",
+      "section": "Training",
+      "alternatives": [
+        "plots/training-loss.pdf",
+        "plots/training-loss.svg"
+      ],
+      "id": "F27",
+      "bytes": 198417,
+      "sha256": "cc8d89361c6e7331a03d6cccae4ca8b273e7dc09152862172269b261104cbab5",
+      "width": 2793,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/inference-latency.png",
+      "title": "Inference fits within a 50 Hz control period",
+      "caption": "Warm inference benchmark on 370 recorded observations per model/device. The deployed ensemble has 1.79 ms CPU p95 and 2.51 ms GPU p95; this is not a measurement of end-to-end ROS, rendering or physical device latency.",
+      "source": "runs/campaign-20261205T221558/deliverables/inference-benchmark.json",
+      "section": "Implementation",
+      "alternatives": [
+        "plots/inference-latency.pdf",
+        "plots/inference-latency.svg"
+      ],
+      "id": "F28",
+      "bytes": 148933,
+      "sha256": "0c036431a96d2ec7e1e15562d2579917900d1c6041f37d10ef96e7d3188ea582",
+      "width": 2329,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/blending-formulas.png",
+      "title": "How proximity and Full mode set policy authority",
+      "caption": "Analytic plots of current shared_control.py, not measured trial results. Proximity increases smoothly from 0.30 at 10 cm to 0.85 at 2 cm. With all factor weights set to 1, Full multiplies confidence, agreement and proximity; heatmap fixes normalized proximity at 1.",
+      "source": "configs/shared_autonomy.json; src/intent_preserving_teleop/shared_control.py",
+      "section": "Implementation",
+      "alternatives": [
+        "plots/blending-formulas.pdf",
+        "plots/blending-formulas.svg"
+      ],
+      "id": "F29",
+      "bytes": 203109,
+      "sha256": "3bbbaf7d2e36527751d623a62b3f6879bbdecad40f1e0f8a369b3a388a6ba392",
+      "width": 2418,
+      "height": 1077,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/system-control-path.png",
+      "title": "System architecture and control path",
+      "caption": "Current PHANToM-to-MuJoCo shared-control path. The learned policy consumes simulator state, including the selected target pose; it is not a vision or intent-selection model. Physical Gen3 deployment is not shown as completed.",
+      "source": "scripts/run_teleop.py; src/intent_preserving_teleop/{teleop,learning,shared_control,simulation,operator_ui}.py",
+      "section": "Implementation",
+      "alternatives": [
+        "diagrams/system-control-path.pdf",
+        "diagrams/system-control-path.svg"
+      ],
+      "id": "F30",
+      "bytes": 278235,
+      "sha256": "e8db23fd8bf868c6dd7e353fb3803076ceef1b7986edfd7473710f4bc5f25bb2",
+      "width": 2978,
+      "height": 1724,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/policy-observations-ensemble.png",
+      "title": "Policy inputs, action chunks and ensemble",
+      "caption": "The policy uses 15 task features per observation and four observations over 120 ms, giving 60 inputs. One ACT and two MLPs produce 20\u00d76 action chunks; per-member temporal averaging precedes the ensemble mean. Normalized disagreement is a spread metric, not a calibrated probability of success.",
+      "source": "src/intent_preserving_teleop/{task_state,learning}.py; configs/shared_autonomy.json",
+      "section": "Implementation",
+      "alternatives": [
+        "diagrams/policy-observations-ensemble.pdf",
+        "diagrams/policy-observations-ensemble.svg"
+      ],
+      "id": "F31",
+      "bytes": 337167,
+      "sha256": "4978e1513d440bfefb21bbae8ab628d3a2a088551e265ddefc6cc9bf66bd39be",
+      "width": 2978,
+      "height": 1933,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/autonomous-success.png",
+      "title": "Autonomous benchmark: routine and recovery",
+      "caption": "The deployed human-trained ACT + two-MLP ensemble succeeded on 100/100 routine trials and 22/26 recovery handoffs. Synthetic policies and the geometric reference use different sources of information and are comparators, not deployed human-trained members.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/autonomous-success.pdf",
+        "plots/autonomous-success.svg"
+      ],
+      "id": "F32",
+      "bytes": 196828,
+      "sha256": "1e73fcaa9ee036ca957e561180019e5c56f09232f8e10874c4f3c3e477cd35ab",
+      "width": 3043,
+      "height": 1326,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/autonomous-time-force.png",
+      "title": "Routine behavior: time and contact force",
+      "caption": "Completion time is conditioned on success; force includes all routine episodes. These measures describe different tradeoffs and should be read beside the success counts.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/autonomous-time-force.pdf",
+        "plots/autonomous-time-force.svg"
+      ],
+      "id": "F33",
+      "bytes": 167594,
+      "sha256": "656d2b04a1b705b70c0580c12d6e6fbc7a6b4bb1b8c7d26e77da948fcffdc70a",
+      "width": 2852,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/transfer-robustness.png",
+      "title": "Transfer stress tests expose the remaining gap",
+      "caption": "The deployed ensemble succeeded on 18/20 left-wall, 18/20 tight-clearance, 19/20 delayed, 19/20 noisy, 14/20 shifted, and 19/20 tilted trials. Each column contains 20 held-out task configurations.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/transfer-robustness.pdf",
+        "plots/transfer-robustness.svg"
+      ],
+      "id": "F34",
+      "bytes": 182372,
+      "sha256": "03401ca2173ca59c573041896a813e0544450e9a108ce75170fa051ba96a1ac5",
+      "width": 2953,
+      "height": 1077,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-overview.png",
+      "title": "Human pilot: equal success, shorter assisted attempts",
+      "caption": "One operator completed 10 direct and 10 Proximity-assisted trials in paired task configurations. Both conditions achieved 6/10 success. Mean attempt duration was 22.12 s direct and 15.97 s assisted, including failed attempts; this is not a successful-completion-time comparison.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-overview.pdf",
+        "plots/human-pilot-overview.svg"
+      ],
+      "id": "F35",
+      "bytes": 118199,
+      "sha256": "c4526faf1d61aa26094b09dc7c59f950db99a9d8a303a20f0d4ef0c0a42695d9",
+      "width": 2295,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-pairs.png",
+      "title": "Paired trials reveal individual outcomes",
+      "caption": "Configuration pairing comes from the saved protocol. Green cells are successes and red cells failures. Connecting lines join the same seed across control modes; teal lines indicate pairs with both attempts successful. Short failures are not faster insertions.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-pairs.pdf",
+        "plots/human-pilot-pairs.svg"
+      ],
+      "id": "F36",
+      "bytes": 229480,
+      "sha256": "b0bc7a6b399f5f27f742b6a9c359340183cf2111d7e0cf16c604d3a99b39de40",
+      "width": 2791,
+      "height": 1118,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-ratings.png",
+      "title": "Operator ratings and successful-completion times",
+      "caption": "Ease is a discrete ordinal 1\u20135 response, shown as counts without pretending it is continuous. Successful attempts only: direct mean 25.01 s and Proximity mean 19.10 s, six successes each. Successful subsets need not contain the same seeds.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-ratings.pdf",
+        "plots/human-pilot-ratings.svg"
+      ],
+      "id": "F37",
+      "bytes": 123569,
+      "sha256": "ae411fc966c719fa0afd8032947c153f5524c39309eb1edb03fff9b1f005ee1d",
+      "width": 2273,
+      "height": 1077,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/recorded-success-failure.png",
+      "title": "What success and collision look like in the saved signals",
+      "caption": "Two actual Proximity-assisted human pilot attempts: trial 6 succeeded and trial 3 ended in collision. Signals are from next_observation in the raw logs. These examples were selected for illustration and do not estimate a population effect.",
+      "source": "data/evaluation/run-20261207-164124/episodes/20261207T224424-353694636fc5, 20261207T224232-aa5be466a5bc",
+      "section": "Results",
+      "alternatives": [
+        "plots/recorded-success-failure.pdf",
+        "plots/recorded-success-failure.svg"
+      ],
+      "id": "F38",
+      "bytes": 296900,
+      "sha256": "879a14ad879247b3e8ba309e54c6881ffe0986497627d2454c76bc0fc1ca5462",
+      "width": 2515,
+      "height": 1742,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/uncertainty-warning-limits.png",
+      "title": "Limits of disagreement as a warning signal",
+      "caption": "In the frozen autonomous campaign, the deployed mixed ensemble warned at least 0.2 s early on 0/4 failures and warned on 6/122 successful trials. Other ensembles are shown with exact denominators; 1/1 is not strong calibration evidence. These archived warnings are not the new Guided gate.",
+      "source": "runs/campaign-20261205T221558/deliverables/report.md, Confidence and deployment limits",
+      "section": "Results",
+      "alternatives": [
+        "plots/uncertainty-warning-limits.pdf",
+        "plots/uncertainty-warning-limits.svg"
+      ],
+      "id": "F39",
+      "bytes": 153466,
+      "sha256": "6016d68bb1de40d985918f52913568d643701f72572edcca37f06fda54125614",
+      "width": 2615,
+      "height": 1034,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/guided-insertion-storyboard.png",
+      "title": "Guided insertion in four stages",
+      "caption": "Four timestamped states from the same scripted seed 42029 rollout. Transparent walls expose the peg path; this is a rendered storyboard, not a physical experiment.",
+      "source": "media/source-data/guided-scripted-rollout.csv; scripted MuJoCo state replay",
+      "section": "Current guided demo",
+      "id": "F40",
+      "bytes": 158752,
+      "sha256": "24c045c64ffe2b31f824f33253bc5e0f925606ddae5750c2fbbaa44e3b867e56",
+      "width": 1800,
+      "height": 1160,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/guided-policy-gate.png",
+      "title": "Guided mode waits for the policy to finish correcting",
+      "caption": "New scripted replay, robust right-wall seed 42029; terminal status success. User intent is a constant 0.008 m/s forward input with gain 5. The gate uses policy lateral/rotational activity and forward prediction, with 0.2 s settling and hysteresis; no target geometry is read by the gate.",
+      "source": "media/source-data/guided-scripted-rollout.csv; current shared_control.py at revision 874a9cf",
+      "section": "Current guided demo",
+      "alternatives": [
+        "plots/guided-policy-gate.pdf",
+        "plots/guided-policy-gate.svg"
+      ],
+      "id": "F41",
+      "bytes": 224702,
+      "sha256": "0c5e71b9663404a8ceb4473e07687486dbcfc846f7d87232bd6d5ee43322c083",
+      "width": 2462,
+      "height": 1742,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/guided-axis-and-gate.png",
+      "title": "Guided mode: axis allocation and policy gate",
+      "caption": "Current Guided mode. The wall axis is configured; the gate itself only reads policy corrections and forward prediction. The underlying learned policy still receives normal target-relative observations. This quiet-policy heuristic cannot guarantee collision-free insertion.",
+      "source": "src/intent_preserving_teleop/shared_control.py at revision 874a9cf",
+      "section": "Current guided demo",
+      "alternatives": [
+        "diagrams/guided-axis-and-gate.pdf",
+        "diagrams/guided-axis-and-gate.svg"
+      ],
+      "id": "F42",
+      "bytes": 291191,
+      "sha256": "171374d5035b1350d5817c1ac2c7c13a9115a8a82ce32e87cd91a15887e00fc5",
+      "width": 2978,
+      "height": 1933,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/experiment-evidence-map.png",
+      "title": "Dataset and experiment evidence map",
+      "caption": "A guide for structuring the report without merging incomparable result groups. Frozen human demonstrations train the candidate policies; autonomous benchmarks, the one-operator pilot and current scripted Guided captures remain separate evidence.",
+      "source": "campaign dataset-summary.json and deliverables/results.json; human pilot report.json; current guided capture",
+      "section": "Report planning",
+      "alternatives": [
+        "diagrams/experiment-evidence-map.pdf",
+        "diagrams/experiment-evidence-map.svg"
+      ],
+      "id": "F43",
+      "bytes": 304562,
+      "sha256": "0abad9bb7153b8a0f29c9a9a15a031dd17e60eec4bee8d4e678e4746cf42b76a",
+      "width": 2978,
+      "height": 1724,
+      "kind": "figure"
+    },
+    {
+      "file": "videos/guided-policy-only-rollout-poster.png",
+      "thumbnail": "videos/guided-policy-only-rollout-poster.png",
+      "title": "Policy-only Guided mode: full insertion video still preview",
+      "caption": "Still preview only New scripted rollout of current Guided mode, robust seed 42029, approximately real simulation speed at 10 displayed frames/s plus a 1.5 s terminal hold. Main view plus alignment and transparent depth cameras. Constant forward intent; no physical PHANToM operator.",
+      "source": "Current code at 874a9cf; media/source-data/guided-scripted-rollout.csv",
+      "section": "Videos",
+      "id": "F44",
+      "bytes": 266739,
+      "sha256": "90f4be503145984092bb15a6ff6ec2b4abffa66b8c2b63b27e8f9c60721f30d0",
+      "width": 1280,
+      "height": 720,
+      "kind": "figure",
+      "video_preview_for": "videos/guided-policy-only-rollout.mp4"
+    },
+    {
+      "file": "videos/autonomous-routine-comparison.png",
+      "thumbnail": "videos/autonomous-routine-comparison.png",
+      "title": "Autonomous policies: matched routine insertion still preview",
+      "caption": "Still preview only Archived campaign video: matched routine case selected before final evaluation, shown at real simulation speed with overview and cutaway. Model labels refer to the frozen campaign, not current shared-control modes.",
+      "source": "runs/campaign-20261205T221558/deliverables/wall-insertion-comparison.mp4",
+      "section": "Videos",
+      "id": "F45",
+      "bytes": 154823,
+      "sha256": "2eee0c8fac5a8ddc666bdcb61b193348aad9cfd645020d79d244ae6e623e5d37",
+      "width": 1536,
+      "height": 720,
+      "kind": "figure",
+      "video_preview_for": "videos/autonomous-routine-comparison.mp4"
+    },
+    {
+      "file": "videos/autonomous-recovery-comparison.png",
+      "thumbnail": "videos/autonomous-recovery-comparison.png",
+      "title": "Autonomous policies: recovery from a saved state still preview",
+      "caption": "Still preview only Archived campaign video: matched recovery case selected before final evaluation. This compares autonomous policies; it does not contain human shared-control trials.",
+      "source": "runs/campaign-20261205T221558/deliverables/wall-recovery-comparison.mp4",
+      "section": "Videos",
+      "id": "F46",
+      "bytes": 158310,
+      "sha256": "b4f45e65c69f2d031d65c4c53f99edd952f0b16b1a2c337ae14c336ef3eacaf4",
+      "width": 1536,
+      "height": 720,
+      "kind": "figure",
+      "video_preview_for": "videos/autonomous-recovery-comparison.mp4"
+    },
+    {
+      "file": "videos/autonomous-recovery-failure.png",
+      "thumbnail": "videos/autonomous-recovery-failure.png",
+      "title": "Recovery limitation: selected failed ensemble case still preview",
+      "caption": "Still preview only Archived campaign video: first failed human-ensemble recovery case in frozen evaluation order, selected after evaluation for illustration. Case 20261205T155225-fd0a9d6cfb69-step0526. This is a deliberately selected failure, not an estimate of failure frequency.",
+      "source": "runs/campaign-20261205T221558/deliverables/wall-recovery-failure-case.mp4",
+      "section": "Videos",
+      "id": "F47",
+      "bytes": 156480,
+      "sha256": "8a50864f53a167bb3143bc5ff52c4c9a96a6fec914c0380c9f49a959291cbd87",
+      "width": 1536,
+      "height": 720,
+      "kind": "figure",
+      "video_preview_for": "videos/autonomous-recovery-failure.mp4"
+    },
+    {
+      "file": "Screenshot from 2026-12-07 18-06-16.png",
+      "title": "Original workstation screenshot \u00b7 7 December",
+      "caption": "Pre-existing screenshot preserved unchanged. Shows the PHANToM driver window, simulator, alignment cameras and an earlier control UI. Useful for hardware/software integration context; it does not show the current keyboard shortcuts or Guided mode.",
+      "source": "Original file already present in media/ before this task; filename and desktop date show 7 December",
+      "section": "Historical context",
+      "id": "F48",
+      "bytes": 1325405,
+      "sha256": "6e65558489d9a5a83bac716b67914c9d61c0c5577a940fb7852366829664280f",
+      "width": 3840,
+      "height": 2160,
+      "kind": "figure"
+    }
+  ]
+}

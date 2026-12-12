@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    "runs/campaign-20261205T221558/frozen/models/wall-projected-act.pt",
+    "runs/campaign-20261205T221558/frozen/models/wall-projected-mlp.pt",
+    "runs/campaign-20261205T221558/frozen/models/wall-projected-mlp-seed1.pt"
+  ],
+  "assistance": {
+    "initial_weight": 0.3,
+    "maximum_weight": 1.0,
+    "full": {
+      "maximum_weight": 0.85,
+      "confidence_scale": 1.0,
+      "weights": {"confidence": 1.0, "agreement": 1.0, "proximity": 1.0}
+    },
+    "proximity": {
+      "far_distance_m": 0.1,
+      "near_distance_m": 0.02,
+      "far_weight": 0.3,
+      "near_weight": 0.85
+    }
+  }
+}

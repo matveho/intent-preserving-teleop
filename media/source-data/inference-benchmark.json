@@ -1,0 +1,141 @@
+{
+  "host": "csc-305-w06",
+  "torch_version": "2.7.1+cu128",
+  "threads": 4,
+  "gpu": "NVIDIA RTX PRO 5000 Blackwell",
+  "observation_source": "snapshot/evaluation/final-human-act/episodes/20261205T235820-caf7922b2a39.jsonl",
+  "control_budget_ms": 20,
+  "results": {
+    "cpu": {
+      "human": {
+        "samples": 370,
+        "median_ms": 1.7043865082086995,
+        "p95_ms": 1.7873848060844466,
+        "maximum_ms": 1.9430549873504788,
+        "deadline_misses": 0,
+        "parameters": 8304182,
+        "checkpoint_bytes": 33303676
+      },
+      "human-mlp": {
+        "samples": 370,
+        "median_ms": 0.16228749882429838,
+        "p95_ms": 0.16988204006338492,
+        "maximum_ms": 0.19690801855176687,
+        "deadline_misses": 0,
+        "parameters": 178040,
+        "checkpoint_bytes": 721315
+      },
+      "human-act": {
+        "samples": 370,
+        "median_ms": 1.1629575019469485,
+        "p95_ms": 1.2029077435727231,
+        "maximum_ms": 1.3593060139100999,
+        "deadline_misses": 0,
+        "parameters": 7948102,
+        "checkpoint_bytes": 31861046
+      },
+      "human-compact": {
+        "samples": 370,
+        "median_ms": 0.6335185025818646,
+        "p95_ms": 0.6452319008531049,
+        "maximum_ms": 1.30346100195311,
+        "deadline_misses": 0,
+        "parameters": 1346886,
+        "checkpoint_bytes": 5432843
+      },
+      "human-act-ensemble": {
+        "samples": 370,
+        "median_ms": 4.229497513733804,
+        "p95_ms": 4.393797597731464,
+        "maximum_ms": 4.584701993735507,
+        "deadline_misses": 0,
+        "parameters": 23844306,
+        "checkpoint_bytes": 95583138
+      },
+      "synthetic": {
+        "samples": 370,
+        "median_ms": 1.1461679969215766,
+        "p95_ms": 1.184510244638659,
+        "maximum_ms": 1.3155890046618879,
+        "deadline_misses": 0,
+        "parameters": 7948102,
+        "checkpoint_bytes": 31870070
+      },
+      "synthetic-ensemble": {
+        "samples": 370,
+        "median_ms": 1.9769450009334832,
+        "p95_ms": 2.0174232951831073,
+        "maximum_ms": 2.2477349848486483,
+        "deadline_misses": 0,
+        "parameters": 4040658,
+        "checkpoint_bytes": 16311841
+      }
+    },
+    "cuda": {
+      "human": {
+        "samples": 370,
+        "median_ms": 1.722693006740883,
+        "p95_ms": 2.514828399580438,
+        "maximum_ms": 3.1007239886093885,
+        "deadline_misses": 0,
+        "parameters": 8304182,
+        "checkpoint_bytes": 33303676
+      },
+      "human-mlp": {
+        "samples": 370,
+        "median_ms": 0.24116299755405635,
+        "p95_ms": 0.37199279468040924,
+        "maximum_ms": 1.1583940067794174,
+        "deadline_misses": 0,
+        "parameters": 178040,
+        "checkpoint_bytes": 721315
+      },
+      "human-act": {
+        "samples": 370,
+        "median_ms": 1.093524508178234,
+        "p95_ms": 1.635315250314307,
+        "maximum_ms": 1.9222009868826717,
+        "deadline_misses": 0,
+        "parameters": 7948102,
+        "checkpoint_bytes": 31861046
+      },
+      "human-compact": {
+        "samples": 370,
+        "median_ms": 0.8407650020672008,
+        "p95_ms": 1.3692179942154326,
+        "maximum_ms": 1.6760789731051773,
+        "deadline_misses": 0,
+        "parameters": 1346886,
+        "checkpoint_bytes": 5432843
+      },
+      "human-act-ensemble": {
+        "samples": 370,
+        "median_ms": 3.5215209936723113,
+        "p95_ms": 4.179053705593105,
+        "maximum_ms": 4.642268002498895,
+        "deadline_misses": 0,
+        "parameters": 23844306,
+        "checkpoint_bytes": 95583138
+      },
+      "synthetic": {
+        "samples": 370,
+        "median_ms": 1.086724005290307,
+        "p95_ms": 1.6113363599288277,
+        "maximum_ms": 1.9843789923470467,
+        "deadline_misses": 0,
+        "parameters": 7948102,
+        "checkpoint_bytes": 31870070
+      },
+      "synthetic-ensemble": {
+        "samples": 370,
+        "median_ms": 2.6566124870441854,
+        "p95_ms": 3.371583945408929,
+        "maximum_ms": 3.6018970131408423,
+        "deadline_misses": 0,
+        "parameters": 4040658,
+        "checkpoint_bytes": 16311841
+      }
+    }
+  },
+  "limitation": "Warm inference on recorded observations, excluding simulator, ROS, UI and PHANToM communication latency."
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#fff;color:#333;font:13px/1.4 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 20px}
+figure{margin:0;min-width:0;text-align:center}
+a{display:block}
+img{display:block;width:100%;aspect-ratio:12/7;object-fit:contain}
+figcaption{padding-top:8px}
+b{display:block;font-size:13px;font-weight:500}
+span{display:block;margin-top:3px;font-size:12px;color:#666}
+@media print{body{padding:0}main{grid-template-columns:repeat(3,1fr)}figure{break-inside:avoid}}
+</style>
+<main>
+<figure><a href="screenshots/workspace-guided-aligning.png"><img src="thumbnails/F01.jpg" alt="Scripted guided alignment" loading="lazy"></a><figcaption><b>01</b><span>Scripted guided alignment</span></figcaption></figure>
+<figure><a href="screenshots/workspace-guided-ready.png"><img src="thumbnails/F02.jpg" alt="Scripted insertion ready" loading="lazy"></a><figcaption><b>02</b><span>Scripted insertion ready</span></figcaption></figure>
+<figure><a href="screenshots/workspace-guided-success.png"><img src="thumbnails/F03.jpg" alt="Scripted insertion success" loading="lazy"></a><figcaption><b>03</b><span>Scripted insertion success</span></figcaption></figure>
+<figure><a href="screenshots/alignment-and-depth-cameras.png"><img src="thumbnails/F04.jpg" alt="Alignment and depth cameras" loading="lazy"></a><figcaption><b>04</b><span>Alignment and depth cameras</span></figcaption></figure>
+<figure><a href="screenshots/testing-fixed-panel.png"><img src="thumbnails/F05.jpg" alt="Fixed controls" loading="lazy"></a><figcaption><b>05</b><span>Fixed controls</span></figcaption></figure>
+<figure><a href="screenshots/testing-proximity-panel.png"><img src="thumbnails/F06.jpg" alt="Proximity controls" loading="lazy"></a><figcaption><b>06</b><span>Proximity controls</span></figcaption></figure>
+<figure><a href="screenshots/testing-full-panel.png"><img src="thumbnails/F07.jpg" alt="Full controls" loading="lazy"></a><figcaption><b>07</b><span>Full controls</span></figcaption></figure>
+<figure><a href="screenshots/testing-direct-panel.png"><img src="thumbnails/F08.jpg" alt="Direct controls" loading="lazy"></a><figcaption><b>08</b><span>Direct controls</span></figcaption></figure>
+<figure><a href="screenshots/controls-feedback-vectors-cameras.png"><img src="thumbnails/F09.jpg" alt="Precision feedback and vectors" loading="lazy"></a><figcaption><b>09</b><span>Precision feedback and vectors</span></figcaption></figure>
+<figure><a href="screenshots/training-collection-panel.png"><img src="thumbnails/F10.jpg" alt="Demonstration collection" loading="lazy"></a><figcaption><b>10</b><span>Demonstration collection</span></figcaption></figure>
+<figure><a href="screenshots/hold-and-reposition-panel.png"><img src="thumbnails/F11.jpg" alt="Hold and reposition" loading="lazy"></a><figcaption><b>11</b><span>Hold and reposition</span></figcaption></figure>
+<figure><a href="screenshots/recorded-collision-ui-replay.png"><img src="thumbnails/F12.jpg" alt="Recorded collision replay" loading="lazy"></a><figcaption><b>12</b><span>Recorded collision replay</span></figcaption></figure>
+<figure><a href="scenes/robot-workspace-overview.png"><img src="thumbnails/F13.jpg" alt="Robot workspace" loading="lazy"></a><figcaption><b>13</b><span>Robot workspace</span></figcaption></figure>
+<figure><a href="scenes/peg-offset-before-alignment.png"><img src="thumbnails/F14.jpg" alt="Initial peg offset" loading="lazy"></a><figcaption><b>14</b><span>Initial peg offset</span></figcaption></figure>
+<figure><a href="scenes/guided-lateral-correction.png"><img src="thumbnails/F15.jpg" alt="Policy lateral correction" loading="lazy"></a><figcaption><b>15</b><span>Policy lateral correction</span></figcaption></figure>
+<figure><a href="scenes/approach-hole-lining.png"><img src="thumbnails/F16.jpg" alt="Approaching the opening" loading="lazy"></a><figcaption><b>16</b><span>Approaching the opening</span></figcaption></figure>
+<figure><a href="scenes/insertion-cutaway.png"><img src="thumbnails/F17.jpg" alt="Insertion cutaway" loading="lazy"></a><figcaption><b>17</b><span>Insertion cutaway</span></figcaption></figure>
+<figure><a href="scenes/successful-bottom-contact.png"><img src="thumbnails/F18.jpg" alt="Inner base contact" loading="lazy"></a><figcaption><b>18</b><span>Inner base contact</span></figcaption></figure>
+<figure><a href="scenes/peg-tip-alignment.png"><img src="thumbnails/F19.jpg" alt="Peg alignment" loading="lazy"></a><figcaption><b>19</b><span>Peg alignment</span></figcaption></figure>
+<figure><a href="scenes/wrist-camera-view.png"><img src="thumbnails/F20.jpg" alt="Occluded wrist camera" loading="lazy"></a><figcaption><b>20</b><span>Occluded wrist camera</span></figcaption></figure>
+<figure><a href="scenes/human-policy-blended-vectors.png"><img src="thumbnails/F21.jpg" alt="Human policy and blended vectors" loading="lazy"></a><figcaption><b>21</b><span>Human policy and blended vectors</span></figcaption></figure>
+<figure><a href="plots/demonstration-dataset.png"><img src="thumbnails/F22.jpg" alt="Demonstration dataset" loading="lazy"></a><figcaption><b>22</b><span>Demonstration dataset</span></figcaption></figure>
+<figure><a href="plots/demonstration-trajectories.png"><img src="thumbnails/F23.jpg" alt="Recorded trajectories" loading="lazy"></a><figcaption><b>23</b><span>Recorded trajectories</span></figcaption></figure>
+<figure><a href="plots/recorded-randomization.png"><img src="thumbnails/F24.jpg" alt="Recorded randomization" loading="lazy"></a><figcaption><b>24</b><span>Recorded randomization</span></figcaption></figure>
+<figure><a href="plots/data-scaling.png"><img src="thumbnails/F25.jpg" alt="Data size and training variability" loading="lazy"></a><figcaption><b>25</b><span>Data size and training variability</span></figcaption></figure>
+<figure><a href="plots/model-size-performance.png"><img src="thumbnails/F26.jpg" alt="Model size and performance" loading="lazy"></a><figcaption><b>26</b><span>Model size and performance</span></figcaption></figure>
+<figure><a href="plots/training-loss.png"><img src="thumbnails/F27.jpg" alt="Training loss" loading="lazy"></a><figcaption><b>27</b><span>Training loss</span></figcaption></figure>
+<figure><a href="plots/inference-latency.png"><img src="thumbnails/F28.jpg" alt="Inference latency" loading="lazy"></a><figcaption><b>28</b><span>Inference latency</span></figcaption></figure>
+<figure><a href="plots/blending-formulas.png"><img src="thumbnails/F29.jpg" alt="Blending formulas" loading="lazy"></a><figcaption><b>29</b><span>Blending formulas</span></figcaption></figure>
+<figure><a href="diagrams/system-control-path.png"><img src="thumbnails/F30.jpg" alt="System architecture" loading="lazy"></a><figcaption><b>30</b><span>System architecture</span></figcaption></figure>
+<figure><a href="diagrams/policy-observations-ensemble.png"><img src="thumbnails/F31.jpg" alt="Policy inputs and ensemble" loading="lazy"></a><figcaption><b>31</b><span>Policy inputs and ensemble</span></figcaption></figure>
+<figure><a href="plots/autonomous-success.png"><img src="thumbnails/F32.jpg" alt="Autonomous success rates" loading="lazy"></a><figcaption><b>32</b><span>Autonomous success rates</span></figcaption></figure>
+<figure><a href="plots/autonomous-time-force.png"><img src="thumbnails/F33.jpg" alt="Autonomous time and contact force" loading="lazy"></a><figcaption><b>33</b><span>Autonomous time and contact force</span></figcaption></figure>
+<figure><a href="plots/transfer-robustness.png"><img src="thumbnails/F34.jpg" alt="Transfer performance" loading="lazy"></a><figcaption><b>34</b><span>Transfer performance</span></figcaption></figure>
+<figure><a href="plots/human-pilot-overview.png"><img src="thumbnails/F35.jpg" alt="Human pilot results" loading="lazy"></a><figcaption><b>35</b><span>Human pilot results</span></figcaption></figure>
+<figure><a href="plots/human-pilot-pairs.png"><img src="thumbnails/F36.jpg" alt="Paired human trials" loading="lazy"></a><figcaption><b>36</b><span>Paired human trials</span></figcaption></figure>
+<figure><a href="plots/human-pilot-ratings.png"><img src="thumbnails/F37.jpg" alt="Human ratings and completion times" loading="lazy"></a><figcaption><b>37</b><span>Human ratings and completion times</span></figcaption></figure>
+<figure><a href="plots/recorded-success-failure.png"><img src="thumbnails/F38.jpg" alt="Recorded success and failure" loading="lazy"></a><figcaption><b>38</b><span>Recorded success and failure</span></figcaption></figure>
+<figure><a href="plots/uncertainty-warning-limits.png"><img src="thumbnails/F39.jpg" alt="Uncertainty warning limits" loading="lazy"></a><figcaption><b>39</b><span>Uncertainty warning limits</span></figcaption></figure>
+<figure><a href="scenes/guided-insertion-storyboard.png"><img src="thumbnails/F40.jpg" alt="Scripted insertion stages" loading="lazy"></a><figcaption><b>40</b><span>Scripted insertion stages</span></figcaption></figure>
+<figure><a href="plots/guided-policy-gate.png"><img src="thumbnails/F41.jpg" alt="Scripted guided gate trace" loading="lazy"></a><figcaption><b>41</b><span>Scripted guided gate trace</span></figcaption></figure>
+<figure><a href="diagrams/guided-axis-and-gate.png"><img src="thumbnails/F42.jpg" alt="Guided control and gate" loading="lazy"></a><figcaption><b>42</b><span>Guided control and gate</span></figcaption></figure>
+<figure><a href="diagrams/experiment-evidence-map.png"><img src="thumbnails/F43.jpg" alt="Experiment overview" loading="lazy"></a><figcaption><b>43</b><span>Experiment overview</span></figcaption></figure>
+<figure><a href="videos/guided-policy-only-rollout-poster.png"><img src="thumbnails/F44.jpg" alt="Scripted guided video preview" loading="lazy"></a><figcaption><b>44</b><span>Scripted guided video preview</span></figcaption></figure>
+<figure><a href="videos/autonomous-routine-comparison.png"><img src="thumbnails/F45.jpg" alt="Autonomous insertion video preview" loading="lazy"></a><figcaption><b>45</b><span>Autonomous insertion video preview</span></figcaption></figure>
+<figure><a href="videos/autonomous-recovery-comparison.png"><img src="thumbnails/F46.jpg" alt="Autonomous recovery video preview" loading="lazy"></a><figcaption><b>46</b><span>Autonomous recovery video preview</span></figcaption></figure>
+<figure><a href="videos/autonomous-recovery-failure.png"><img src="thumbnails/F47.jpg" alt="Autonomous failure video preview" loading="lazy"></a><figcaption><b>47</b><span>Autonomous failure video preview</span></figcaption></figure>
+<figure><a href="Screenshot%20from%202026-12-07%2018-06-16.png"><img src="thumbnails/F48.jpg" alt="Original desktop 7 December" loading="lazy"></a><figcaption><b>48</b><span>Original desktop 7 December</span></figcaption></figure>
+</main>
+</html>

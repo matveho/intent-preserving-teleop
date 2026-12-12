@@ -1,0 +1,110 @@
+{
+  "format": "teleop-evaluation-v1",
+  "operator": "Graeme",
+  "created": "2026-12-07T16:41:24-06:00",
+  "random_seed": null,
+  "practice": false,
+  "trial_order": [
+    {
+      "condition": "direct",
+      "seed": 60008,
+      "pair": 9
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60008,
+      "pair": 9
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60001,
+      "pair": 2
+    },
+    {
+      "condition": "direct",
+      "seed": 60001,
+      "pair": 2
+    },
+    {
+      "condition": "direct",
+      "seed": 60003,
+      "pair": 4
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60003,
+      "pair": 4
+    },
+    {
+      "condition": "direct",
+      "seed": 60000,
+      "pair": 1
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60000,
+      "pair": 1
+    },
+    {
+      "condition": "direct",
+      "seed": 60009,
+      "pair": 10
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60009,
+      "pair": 10
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60007,
+      "pair": 8
+    },
+    {
+      "condition": "direct",
+      "seed": 60007,
+      "pair": 8
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60006,
+      "pair": 7
+    },
+    {
+      "condition": "direct",
+      "seed": 60006,
+      "pair": 7
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60005,
+      "pair": 6
+    },
+    {
+      "condition": "direct",
+      "seed": 60005,
+      "pair": 6
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60002,
+      "pair": 3
+    },
+    {
+      "condition": "direct",
+      "seed": 60002,
+      "pair": 3
+    },
+    {
+      "condition": "direct",
+      "seed": 60004,
+      "pair": 5
+    },
+    {
+      "condition": "aggressive",
+      "seed": 60004,
+      "pair": 5
+    }
+  ],
+  "instructions": "Use the same task instructions for every attempt. Rate ease of use from 1 (very difficult) to 5 (very easy) after each attempt."
+}
