@@ -37,9 +37,12 @@ The system will require:
 
 Human and policy commands will be combined through state-dependent arbitration:
 
-[
-U_{cmd} = (1-\alpha(s))U_{user} + \alpha(s)U_{policy}
-]
+$$
+U_{\mathrm{cmd}} =
+(1-\alpha(s))U_{\mathrm{user}}
++
+\alpha(s)U_{\mathrm{policy}}
+$$
 
 During free-space motion, the operator retains control. Assistance increases during final alignment when learned corrections are useful.
 
