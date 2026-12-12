@@ -2,6 +2,12 @@
 
 CMPUT 312 final project by Matvey Okoneshnikov, Dominik Vrbanek, and Graeme Aniskowicz.
 
+[Restore the deployed policy, training data and PHANToM setup](docs/RECOVERY.md)
+
+```bash
+python3 scripts/restore.py --all
+```
+
 ## Overview
 
 We will build a PHANToM-controlled teleoperation and shared-autonomy system for peg-in-hole insertion with a simulated 6-DoF robot arm.
