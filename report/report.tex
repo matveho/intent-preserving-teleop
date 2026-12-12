@@ -30,7 +30,7 @@ We developed a PHANToM teleoperation and imitation-learning pipeline
 for peg insertion using a simulated Kinova Gen3 in MuJoCo; the
 system combines Cartesian control, contact feedback, demonstration
 logging, action-chunk prediction, and reproducible evaluation under
-randomized task conditions. Human-trained policies use 40 (at the moment!) successful
+randomized task conditions. Human-trained policies use 40 successful
 wall-insertion demonstrations for training and 10 for validation;
 we compare Action Chunking with Transformers (ACT), a chunked
 multilayer perceptron (MLP), and ensembles of these models against
@@ -547,18 +547,35 @@ The evaluated ensemble command is the arithmetic mean of the
 members' temporally aggregated actions; the optional
 opposing-command rejection rule is disabled for these runs.
 
-\subsection{Share-control modes and operator override}
-The teleoperation interface provides the operator with a choice of four shared-control modes.
-In fixed mode, the operator selects a constant policy weight(between 0 and 0.5) for the entire episode.
-In proximity mode, the requested weight increases smoothly from 0.30 when the peg is at least 100 mm 
-from the opening to 0.85 within 20 mm. In full mode, the maximum weight is 0.85 and is reduced by 
-ensemble confidence, directional agreement between the operator and policy motion, and task-relative proximity.
-Our model can indepently configure these thre factors, but for our our experiments we assign an equal weight to each.
-Insert equation?(or is text fine)
+\subsection{Shared-control modes and operator override}
+The teleoperation interface provides the operator with a choice of four 
+shared-control modes. In fixed mode, the operator selects a constant policy 
+weight (between 0 and 0.5) for the entire episode. In proximity mode, the 
+requested weight increases smoothly from 0.30 when the peg is at least 100 mm 
+from the opening to 0.85 within 20 mm. In full mode, the maximum weight is 0.85 
+and is reduced by ensemble confidence, directional agreement between the 
+operator and policy motion, and task-relative proximity. Our system can
+independently configure these three factors, but for our experiments we 
+assign an equal weight to each.
 
-For fixed, proximity, and full modes, the applied weight .....
 
-Guided mode...
+For fixed, proximity, and full modes, the applied weight $\alpha_t$ approaches 
+its requested value at 1 s$^{-1}$. When filtered operator motion strongly opposes
+the policy (cosine similarity below $-0.25$ for an active translation or rotation component), 
+assistance is set to zero for 0.3 s after the last opposition. The policy 
+command is then blended with the teleoperation command using the
+\hyperref[eq:arbitration]{arbitration formulation}. This gives the operator
+a temporary override while allowing assistance to return gradually when the
+commands no longer conflict.
+
+Guided mode uses a different division of control authority; the policy 
+provides lateral correction and rotation, while the operator provides motion
+along the insertion axis. Forward insertion is blocked until the predicted
+lateral correction is below 2 mm/s and angular correction is below 0.04 rad/s, 
+with positive predicted insertion motion, for 0.2 s. Once the gate is open, 
+operator insertion speed is capped by the policy's predicted insertion speed. 
+The guided mode was available in the interface for the project demonstration, 
+but was not evaluated in the experiments reported here.
 
 
 \section{Training Procedure}
@@ -824,7 +841,7 @@ a target success rate.
 \subsection{Human-in-the-loop pilot}
 
 We conducted a small human-in-the-loop pilot comparing direct
-teleoperation with 'aggressive' proximity assistance. 
+teleoperation with "aggressive" proximity assistance. 
 The assisted pilot condition used proximity blending, with policy
 authority increasing from 30\% at 100 mm to 85\% within 20 mm;
 the study did not compare fixed, full, or guided blending.
@@ -1065,10 +1082,18 @@ robustness to unmodeled dynamics. The current task-relative representation
 will need to be extended to include joint posture and global target placement,
 and the policy will need to be trained to handle multiple targets and
 use visual feedback to select the intended target. 
-The arbitration modes also warrant futher study, where we would like to 
+The arbitration modes also warrant further study, in which we would like to 
 explore multiple operators, different blending strategies, and the effect 
-of ensemble disagreement on operator trust and performance. 
-
+of ensemble disagreement on operator trust and performance.
+Rather than relying only on manually chosen heuristics, future work could 
+learn or tune assistance weights adaptively from these human-in-the-loop trials. 
+Finally, the current work considers only a single task and geometry family; 
+testing additional target orientations, peg shapes, and insertion tasks will be important 
+to establish the generality of the proposed approach. 
+Analyzing whether performance scales with the number of demonstrations and the effect of different
+demonstration strategies (e.g., fast vs. slow, or aggressive vs. conservative) approaches
+will also be important to understand the data efficiency of the proposed approach.
+Additional work could compare our ACT results with other architectures, such as diffusion policies. 
 
 \section{Conclusion}
 
