@@ -102,7 +102,7 @@ Related work here. Cite from proposal.
 
 \subsection{Robot and insertion geometry}
 
-The environment uses a seven-joint Kinova Gen3 model in MuJoCo
+The environment uses a seven-joint Kinova Gen3 model in MuJoCo 
 \cite{todorov2012mujoco}, with a cylindrical peg attached to the
 end effector; the peg has a radius of 12 mm and a length of 80 mm,
 and the target has a nominal depth of 45 mm. The opening is
@@ -110,6 +110,12 @@ constructed from eight box-shaped walls and a bottom plate,
 producing an octagonal approximation to a circular hole; its
 configured clearance is the difference between the peg radius and
 the opening's inner apothem, rather than a diametral clearance.
+The Kinova Gen3 model is obtained from the MuJoCo Menagerie
+repository~\cite{mujoco-menagerie}.
+During setup, its model files are placed in the local \path{assets/mujoco_menagerie/kinova_gen3/}
+directory, which is excluded from this project's Git repository. 
+The simulation loads those local files and constructs the peg-in-hole scene around the arm, 
+including the peg, target fixture, and task-specific contact and control settings. 
 
 The physics timestep is 2 ms, while the controller runs at 50 Hz;
 each Cartesian command therefore advances the simulator through
@@ -121,6 +127,8 @@ integrator; the insertion-wall contact parameters are
 These parameters define the contact model used for the experiments;
 they are not estimates obtained by identifying the dynamics of a
 physical peg and fixture.
+
+
 
 The environment exposes a common Cartesian command
 \begin{equation}
@@ -1135,6 +1143,16 @@ in \emph{IEEE/RSJ International Conference on Intelligent Robots
 and Systems}, 2012, pp. 5026--5033.
 \href{https://doi.org/10.1109/IROS.2012.6386109}
 {doi:10.1109/IROS.2012.6386109}.
+
+
+\bibitem{mujoco-menagerie}
+K. Zakka, Y. Tassa, and MuJoCo Menagerie Contributors,
+``MuJoCo Menagerie: A Collection of High-Quality Simulation Models
+for MuJoCo,''
+software repository, Sep. 7, 2022.
+[Online]. Available:
+\url{https://github.com/google-deepmind/mujoco_menagerie/tree/main/kinova_gen3}.
+
 
 \bibitem{wampler1986dls}
 C. W. Wampler,
