@@ -1,0 +1,96 @@
+{
+  "revision": "874a9cffb6dbfb5b662fc63b95c89b68c05ad00d",
+  "files": [
+    {
+      "path": "runs/campaign-20261205T221558/deliverables/results.json",
+      "bytes": 42556,
+      "sha256": "1de651c4c245309006a5ac1d0fa5bb6dd69af8c50edcfef5ad7010fbb863ca12"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/deliverables/final-results.csv",
+      "bytes": 1499,
+      "sha256": "c7fe4c37f7bcdaf002ee121495bd42e6e89f925d164dc8d1353dfdfebe170c3a"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/deliverables/inference-benchmark.json",
+      "bytes": 4279,
+      "sha256": "f32b5c7e9ddff591c6cf2db999968d8b1aefee6a0bfa470d3389041d586bb8ad"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/dataset-summary.json",
+      "bytes": 903,
+      "sha256": "8a7f247ba41274765f358ab11aed6652cfce163bb71a8118ccbc74d3440785b5"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/snapshot/data/splits/wall.json",
+      "bytes": 17256,
+      "sha256": "6adf054313045ca6dec9ca965ed9e601cfecfaf11b23e8797642ca906aa24fe4"
+    },
+    {
+      "path": "report/evaluation/run-20261207-164124/report.json",
+      "bytes": 8025,
+      "sha256": "a1d26881bcb2f7af72fc82b3ad97963925805075f9708955933f48b1cbbf53cc"
+    },
+    {
+      "path": "data/evaluation/run-20261207-164124/protocol.json",
+      "bytes": 1943,
+      "sha256": "276e2f83f00dd59b037ec3eebd115d2d4c2f48fa2944b050063458c485d6641c"
+    },
+    {
+      "path": "configs/shared_autonomy.json",
+      "bytes": 619,
+      "sha256": "213757af7456efa44e104f57ea938dde140a2abe0dde7c96b67439e99df88ebd"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/deliverables/failure-video-selection.json",
+      "bytes": 196,
+      "sha256": "5aa033e6ec38f8fddf1041bb6933be0073161cc6e56662a4aff5ab70be58a618"
+    },
+    {
+      "path": "src/intent_preserving_teleop/shared_control.py",
+      "bytes": 11027,
+      "sha256": "79677e29321710870da1180f0fc5f284130ad9beaecdbc1f1c6d31f7ff601b24"
+    },
+    {
+      "path": "src/intent_preserving_teleop/learning.py",
+      "bytes": 14599,
+      "sha256": "86bcccf600450d7f5c9bc3221bf131876fc9fba1aed1248774e9f8f2fa233063"
+    },
+    {
+      "path": "src/intent_preserving_teleop/task_state.py",
+      "bytes": 2009,
+      "sha256": "e7769633431d4fc7a83609f74b64545d0f065c044c7ab507e43a9df00d99ca86"
+    },
+    {
+      "path": "src/intent_preserving_teleop/simulation.py",
+      "bytes": 45611,
+      "sha256": "db2b4c9825babe3e695542e0aee6e7887e3a4d641e25eeec894e34bbed31b4ca"
+    },
+    {
+      "path": "src/intent_preserving_teleop/operator_ui.py",
+      "bytes": 38933,
+      "sha256": "81c545b0c0b80cec494d3cb15f7badd02aa1757206df6fe4d5962d88d1e25856"
+    },
+    {
+      "path": "scripts/run_teleop.py",
+      "bytes": 27749,
+      "sha256": "9c66f6080555935352b8683e7c23395391a35e40ce43d7934cd0197860b6373d"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/frozen/models/wall-projected-act.pt",
+      "bytes": 31861046,
+      "sha256": "a65fadb120a5621eedf2a757fca606094ad13655e37be6df38181b96d79f8a09"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/frozen/models/wall-projected-mlp.pt",
+      "bytes": 721315,
+      "sha256": "e159fb2232ecc92ea050656ffd760a34a07b1b9d3ef3d9d91a1652c15dbc20c9"
+    },
+    {
+      "path": "runs/campaign-20261205T221558/frozen/models/wall-projected-mlp-seed1.pt",
+      "bytes": 721315,
+      "sha256": "d790f050863047de0a4632fb72de0bfda2b1982697df35da24c350a776360a2c"
+    }
+  ],
+  "note": "Copied split-manifest relative episode paths refer to the original campaign snapshot location, not this media directory. Raw recordings and checkpoints are not duplicated here."
+}

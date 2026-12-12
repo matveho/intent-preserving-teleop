@@ -1,0 +1,27 @@
+{
+  "source": "runs/campaign-20261205T221558/deliverables/report.md",
+  "definition": "warned at least 0.2 s before failure; threshold selected on successful development trials",
+  "records": [
+    {
+      "model": "human ACT + MLP ensemble",
+      "warned_failures": 0,
+      "failed_trials": 4,
+      "warned_successes": 6,
+      "successful_trials": 122
+    },
+    {
+      "model": "human ACT ensemble",
+      "warned_failures": 2,
+      "failed_trials": 28,
+      "warned_successes": 6,
+      "successful_trials": 98
+    },
+    {
+      "model": "synthetic compact ACT ensemble",
+      "warned_failures": 1,
+      "failed_trials": 1,
+      "warned_successes": 8,
+      "successful_trials": 125
+    }
+  ]
+}

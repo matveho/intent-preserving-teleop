@@ -1,0 +1,429 @@
+{
+  "version": "episode-split-v2",
+  "seed": 42,
+  "feature_fields": [
+    "ee_pos",
+    "ee_quat",
+    "ee_vel_linear",
+    "ee_vel_angular",
+    "joint_pos",
+    "joint_vel",
+    "joint_torque",
+    "peg_pos",
+    "peg_quat",
+    "hole_pos",
+    "hole_quat",
+    "peg_to_hole_local",
+    "wrench_ee",
+    "in_contact",
+    "peg_hole_contact",
+    "total_contact_force_n"
+  ],
+  "heldout": {
+    "version": "heldout-v1",
+    "description": "Fixed evaluation seeds reserved from demonstration collection. Use reset(seed=...) with hole=top.",
+    "seeds": [
+      1701,
+      1702,
+      1703,
+      1704,
+      1705,
+      1706,
+      1707,
+      1708,
+      1709,
+      1710,
+      1711,
+      1712,
+      1713,
+      1714,
+      1715,
+      1716,
+      1717,
+      1718,
+      1719,
+      1720
+    ]
+  },
+  "heldout_sha256": "80c6ebb1ca267822405654d19d591f73ad408710a3838e14ed8781eb5e299951",
+  "development_seeds": [
+    1501,
+    1502,
+    1503,
+    1504,
+    1505,
+    1506,
+    1507,
+    1508,
+    1509,
+    1510,
+    1511,
+    1512,
+    1513,
+    1514,
+    1515,
+    1516,
+    1517,
+    1518,
+    1519,
+    1520
+  ],
+  "train": [
+    {
+      "episode_id": "20261205T193327-01fa67c04266",
+      "path": "../episodes/20261205T193327-01fa67c04266.jsonl",
+      "sha256": "4158ff8d72cc6538033fd07df1d52740a2d35b252462759de6c364e30f54dca4",
+      "seed": 180,
+      "pose_hash": "762fcc2344cf158056b650e6825e44c21b743bc14592fd6d068079c7846abf76"
+    },
+    {
+      "episode_id": "20261205T193541-e62d932ba179",
+      "path": "../episodes/20261205T193541-e62d932ba179.jsonl",
+      "sha256": "ce106bfe611e23f721261711c285d2b6bb894dffb88f2d82bd6512598ccd69d8",
+      "seed": 186,
+      "pose_hash": "b949522f75f47a7f434229c18c631d979436c32e6496ef85245f52460d42bd5f"
+    },
+    {
+      "episode_id": "20261205T193628-c6ac9de4fe72",
+      "path": "../episodes/20261205T193628-c6ac9de4fe72.jsonl",
+      "sha256": "f5ebba4a989ee0204b74aeb28ed637937808723fc1a3f4fdfdc27d4f47dd940b",
+      "seed": 188,
+      "pose_hash": "a0f8c55fca8f7ed39d56526e45770c6fd8aba8bcbe67aec4fde2658822f5ab9c"
+    },
+    {
+      "episode_id": "20261205T193730-17bcab91612b",
+      "path": "../episodes/20261205T193730-17bcab91612b.jsonl",
+      "sha256": "f4145f929a6c280ff8baddc3ca3f4759d68e28b4e1b2ce8a0717c776e4b9adf2",
+      "seed": 192,
+      "pose_hash": "4b55211d363307f77c9ae916d21d94bd7c0a538577e18e73af810f7d24c6a0ed"
+    },
+    {
+      "episode_id": "20261205T193223-4516f05eab9e",
+      "path": "../episodes/20261205T193223-4516f05eab9e.jsonl",
+      "sha256": "ce26e39d881d6c4698031f527bd2fd3c393ca9f705fac7057dd779fe885a7a4a",
+      "seed": 177,
+      "pose_hash": "ff4a61badb4bd0ecc4cb5d6ba863c357cc583dccff54aeefd782ea493054de0a"
+    },
+    {
+      "episode_id": "20261205T193500-ae8ca99ca7f2",
+      "path": "../episodes/20261205T193500-ae8ca99ca7f2.jsonl",
+      "sha256": "dc3b0bc5975a44cfab163db1c0f8eb4544fbfe09845d973a44d6dee27b27a785",
+      "seed": 184,
+      "pose_hash": "2469a2cd9cbc41802613a93868cfbdcf30a53a23530860a3144eb3456a7a8d20"
+    },
+    {
+      "episode_id": "20261205T193712-407d4bc73ec4",
+      "path": "../episodes/20261205T193712-407d4bc73ec4.jsonl",
+      "sha256": "e95257232c998606b9e2a964658fb64e770ef75e98ce2b2dcb30638c4b2de4f8",
+      "seed": 191,
+      "pose_hash": "637b01c17076cb01a0f26d51d53009e42ddb6036dc2b29ec6a24028bac3b332e"
+    },
+    {
+      "episode_id": "20261205T193347-9606085e5fdc",
+      "path": "../episodes/20261205T193347-9606085e5fdc.jsonl",
+      "sha256": "b73be9d3b8e158d13fff27a7d71d75f0737267e9006e49f19358711463e3c384",
+      "seed": 181,
+      "pose_hash": "f43210d8b51003b4da4a1c355690daaebc2c334c189f29852c34d5885087584e"
+    },
+    {
+      "episode_id": "20261205T193105-e6e87c41c316",
+      "path": "../episodes/20261205T193105-e6e87c41c316.jsonl",
+      "sha256": "386c3122188f1db20b77b06e2a8c96d6da8393f0516f148510b99ec47786c4f1",
+      "seed": 171,
+      "pose_hash": "0d97ccd3f1eed8e91b1775871ba960abe42bfa605bc457034644eb4163a65cee"
+    },
+    {
+      "episode_id": "20261205T193440-b9acdb8760ff",
+      "path": "../episodes/20261205T193440-b9acdb8760ff.jsonl",
+      "sha256": "09298f546476ee0438f3cf737134fe48c9de2fedf6041978a46a07627b27ffe8",
+      "seed": 183,
+      "pose_hash": "5b9deda54e08709792a10bea505805ebc4872dbdfbae537c2952ecdc74ce7527"
+    },
+    {
+      "episode_id": "20261205T193124-756fe2a834ad",
+      "path": "../episodes/20261205T193124-756fe2a834ad.jsonl",
+      "sha256": "c651b98e5659544fc82883d46d2ce65fa0858e29bc68d0b6b965c9df96d6794a",
+      "seed": 172,
+      "pose_hash": "22fecdfad4b7549550a6b48597f8cfdf6b0f2ccbe491b6c5b1586df3fdb72a71"
+    },
+    {
+      "episode_id": "20261205T193653-a156d7639d78",
+      "path": "../episodes/20261205T193653-a156d7639d78.jsonl",
+      "sha256": "ca5b85ebd39a15e8968887d431ac41f5db3b871ddf10f2b0ea89c1116e4ab7ae",
+      "seed": 190,
+      "pose_hash": "1286ebe7b454c0d7c92dd17db411fac1c288590d35ac7aeb33e35b91b344896c"
+    },
+    {
+      "episode_id": "20261205T193250-cf0d883b7d4c",
+      "path": "../episodes/20261205T193250-cf0d883b7d4c.jsonl",
+      "sha256": "709e659f3bc2493513e332b7eb6eea09b1e28937185de417d447101d00e8d9c8",
+      "seed": 178,
+      "pose_hash": "12626235dc40714b93817581730030d5c663ce1d3e0d3dcc1745798621836ab8"
+    },
+    {
+      "episode_id": "20261205T193309-a315d6b4369a",
+      "path": "../episodes/20261205T193309-a315d6b4369a.jsonl",
+      "sha256": "e8e5cc2cb36b8bf4687a815e0ccb6e268e8729ab1a123ecf47e4ae8e434a6409",
+      "seed": 179,
+      "pose_hash": "c320cc6b6ce67445235b0f29301bca597cbb2e5464aa9bed603645c9efd3bc72"
+    },
+    {
+      "episode_id": "20261205T193045-8b253cd9a9aa",
+      "path": "../episodes/20261205T193045-8b253cd9a9aa.jsonl",
+      "sha256": "dce73578280ffe0744e6a7b1ece4eae43153c68fb39c63f2eef7103abc009507",
+      "seed": 170,
+      "pose_hash": "d88274904fbaec1fc397cfb9ab88fe5a67cb71bc4bb524a8b5cfed7bf0a0fc26"
+    },
+    {
+      "episode_id": "20261205T193134-6b6b00862b71",
+      "path": "../episodes/20261205T193134-6b6b00862b71.jsonl",
+      "sha256": "4cfcb20972aa6234bcc42cfd247cb5cf7a48897a321d8fa072e89de32b6d6bfe",
+      "seed": 173,
+      "pose_hash": "5328e3ebfe2b194aac49f6e755efc6528515a7fba51c79b6ed74ac36aa1d03c8"
+    },
+    {
+      "episode_id": "20261205T192302-b5691ef58d45",
+      "path": "../episodes/20261205T192302-b5691ef58d45.jsonl",
+      "sha256": "1ab53522a3495dbac76bf2622963c805f37e5d91df8019f35deae81af477111e",
+      "seed": 152,
+      "pose_hash": "9f976c1393be0c5c1748077aa638c5295527305e00d453e0d16c2a1f3853b7c6"
+    },
+    {
+      "episode_id": "20261205T191928-af43e91c4afa",
+      "path": "../episodes/20261205T191928-af43e91c4afa.jsonl",
+      "sha256": "947dc7370225f97b43a049b15c18a3d0fa9801f5a33b24549da8978ea7c9c3b3",
+      "seed": 141,
+      "pose_hash": "ab6a862a8fc9c74bd43286e164cb9297676f62d22e39dc4b9b11aff0e289e133"
+    },
+    {
+      "episode_id": "20261205T192955-30b7c7dbe066",
+      "path": "../episodes/20261205T192955-30b7c7dbe066.jsonl",
+      "sha256": "ef26f767b53a4d3400cea74cd16b17383a8f9c7578240f14ad6ba293c09987fe",
+      "seed": 168,
+      "pose_hash": "a73454dc20ba0edde12e3eae1a8b9eb5d10ba74a1914e38e0daef1d037b85d87"
+    },
+    {
+      "episode_id": "20261205T192245-8ae6a47ce0c9",
+      "path": "../episodes/20261205T192245-8ae6a47ce0c9.jsonl",
+      "sha256": "725d076792b0e94e0b3734e08acdee7ced5c6da7713e3a6a64bdd51a04293eea",
+      "seed": 151,
+      "pose_hash": "550eaa85517d5b918041cd403085445109c667e39ec158dd08aa5f33c7125e61"
+    },
+    {
+      "episode_id": "20261205T184706-06abf773afc7",
+      "path": "../episodes/20261205T184706-06abf773afc7.jsonl",
+      "sha256": "6bb525cf16a671a56c40f63ffb454eb372d33e448caef000eeb6c1ed9ba7cbe8",
+      "seed": 128,
+      "pose_hash": "a9e64834aeae18aef7fcd724c9043eb269c7009f6824df843c9e2bb4be4ded17"
+    },
+    {
+      "episode_id": "20261205T192656-2fd46ab185b3",
+      "path": "../episodes/20261205T192656-2fd46ab185b3.jsonl",
+      "sha256": "cca035ab1e158f14963b70a89ce920e55a2e4c1585ae7565312ec2916e65d93a",
+      "seed": 163,
+      "pose_hash": "6e48b1d441a8ea8fe7461802189bce111d83dd1436e28523fa4b1aecf7e09ed5"
+    },
+    {
+      "episode_id": "20261205T184759-ee18c41d5fc4",
+      "path": "../episodes/20261205T184759-ee18c41d5fc4.jsonl",
+      "sha256": "32ac05122bfbe33c542963961e21481db78c924bfd2c47cc9b8f59a8aaedbcb2",
+      "seed": 130,
+      "pose_hash": "4cc1e787d51663022eccfeb95da5dbbfdbf91adc389852a0ecb8fb297d509799"
+    },
+    {
+      "episode_id": "20261205T184729-5e113d2876db",
+      "path": "../episodes/20261205T184729-5e113d2876db.jsonl",
+      "sha256": "72fde5bbc2d4134de1efc494be45902ccc336df2bbe57b9f42ba844a8269065b",
+      "seed": 129,
+      "pose_hash": "f8bfbf81f397d962e88b51323b4eaa455eda1fe1da0c9a12c2a7152c5c6d17fe"
+    },
+    {
+      "episode_id": "20261205T191238-74a192c5d383",
+      "path": "../episodes/20261205T191238-74a192c5d383.jsonl",
+      "sha256": "e40174fdb48c72a5c269167087174cafb9472525b9c15f15872b4246a8a5edbf",
+      "seed": 133,
+      "pose_hash": "feef755e1f672630a42c85a1106fd5f1add60344cdf911b727cc015a6f60faeb"
+    },
+    {
+      "episode_id": "20261205T192022-8d3f299b760d",
+      "path": "../episodes/20261205T192022-8d3f299b760d.jsonl",
+      "sha256": "1e713426b57f7515437b4bba562e42cb25c7d4d66fd3778bf9e2d2d410fa8f5b",
+      "seed": 144,
+      "pose_hash": "fbb8478aa283a200f2ef725425470c451002a36975dcdc15886e60bdec006b12"
+    },
+    {
+      "episode_id": "20261205T192636-9fd1609b7854",
+      "path": "../episodes/20261205T192636-9fd1609b7854.jsonl",
+      "sha256": "2c78223c8af48364bd0507c505db7dac3b0e22ea9ab1a5574c09c266f78ca3b8",
+      "seed": 161,
+      "pose_hash": "120ccd05f4a42bf1fd9e786869ff022be912066c191794e617877ac0bfea8e7c"
+    },
+    {
+      "episode_id": "20261205T191302-b3ce290d688a",
+      "path": "../episodes/20261205T191302-b3ce290d688a.jsonl",
+      "sha256": "e9bba1627f9d1a81f3e47dea72ecf67b27cb342240b317c167d323126d64899a",
+      "seed": 134,
+      "pose_hash": "161ba2245b85b36b9b5a565a5ae92e293ea01268bf653ac33bd28ea462a2ac2f"
+    },
+    {
+      "episode_id": "20261205T184540-517373df402a",
+      "path": "../episodes/20261205T184540-517373df402a.jsonl",
+      "sha256": "14487498e2fa674d24acc6a2e6d41d9e867dca2d24c4912bf21809aa73c8f1bb",
+      "seed": 125,
+      "pose_hash": "4dd38811198db5290fc14afe6036cc5d6588b9bd9a3704225344daac39ac461b"
+    },
+    {
+      "episode_id": "20261205T191828-78f9bdc295ed",
+      "path": "../episodes/20261205T191828-78f9bdc295ed.jsonl",
+      "sha256": "f714d576879ba7e4dc4d371db72a6b4df8e1b79b5a96445cc894c20b109e2982",
+      "seed": 140,
+      "pose_hash": "1f601a9d559f1879ebdba399bf945f456024465c424c2388a17bfacf5721a146"
+    },
+    {
+      "episode_id": "20261205T192344-13e9fcec0ba2",
+      "path": "../episodes/20261205T192344-13e9fcec0ba2.jsonl",
+      "sha256": "64f991f4d14f4f97e7e93b407ecd8cdb465305aaecb901b18ac4210b9622a4ab",
+      "seed": 154,
+      "pose_hash": "a96f9b93c71b728f0f163a7c713a1b3be8735e08b59a188d4fb846ea2f7645ea"
+    },
+    {
+      "episode_id": "20261205T192224-9b3a42bd459c",
+      "path": "../episodes/20261205T192224-9b3a42bd459c.jsonl",
+      "sha256": "e0a2b00caef465c64cd69b485bea6621db0a03e92f94cb330cf093408d1ae13a",
+      "seed": 150,
+      "pose_hash": "1201d781a0bfe75eb03d45d33e3c66ea8839cf20ea9948a4ded3139237b27e67"
+    },
+    {
+      "episode_id": "20261205T191808-9413fdfa4d2b",
+      "path": "../episodes/20261205T191808-9413fdfa4d2b.jsonl",
+      "sha256": "c80b2b3cc5233d687959642de86e1a5c52b7939a8c8ec021f2037995af92af59",
+      "seed": 139,
+      "pose_hash": "23b658f9026f0a709f356f2c83df1b2483706c2ed1894d75f8253cd38ce64fce"
+    },
+    {
+      "episode_id": "20261205T192151-fa2ee6c1567f",
+      "path": "../episodes/20261205T192151-fa2ee6c1567f.jsonl",
+      "sha256": "20bcfcbde66495e9f57f2e1a53271e4081c95230a0432fba6cff67c5d0fe1487",
+      "seed": 148,
+      "pose_hash": "a05228ef27fc092ded9400842890993ace11ace6b8a79789d89b9a5a71deaf2f"
+    },
+    {
+      "episode_id": "20261205T193019-5afb8ed31fe1",
+      "path": "../episodes/20261205T193019-5afb8ed31fe1.jsonl",
+      "sha256": "e50d4bb4f80e90ac59e7805f7636a98a3416f87846f1bc849c81a0568d832ebc",
+      "seed": 169,
+      "pose_hash": "5bbfd0beca219b0c1faebb378955fe40cd5d82eaca68fe76a71cc3f94f99e072"
+    },
+    {
+      "episode_id": "20261205T192923-3a390c11b116",
+      "path": "../episodes/20261205T192923-3a390c11b116.jsonl",
+      "sha256": "0c3f6ccbd789f75534d37149ecd5c5952cca65f71b99cb131d108f5d6c0187c3",
+      "seed": 166,
+      "pose_hash": "80817857d5bd93b31d7f91c0e93e8f4712ef3c05488cd2e60a6f3e10098cb778"
+    },
+    {
+      "episode_id": "20261205T192425-81e20c0c8c1c",
+      "path": "../episodes/20261205T192425-81e20c0c8c1c.jsonl",
+      "sha256": "1cf4da5bc423dec75d0805f09c53edf6c7999811d59fbdc445dc7e865f5e2068",
+      "seed": 156,
+      "pose_hash": "23f30fc99622e014bfa7942426b6237532cfd1bfbac00f278617c54791ff3664"
+    },
+    {
+      "episode_id": "20261205T192602-b37378cc9f5e",
+      "path": "../episodes/20261205T192602-b37378cc9f5e.jsonl",
+      "sha256": "5ae62e55bb90ec31ed363bf4531d04abb2384648596a1573c3508fdcc1741c42",
+      "seed": 160,
+      "pose_hash": "a91d97cabf9303c954fe47ec2f53fa067b5472d6bd5903f0fbc80a32a5fafe3e"
+    },
+    {
+      "episode_id": "20261205T191719-d32553f6bcde",
+      "path": "../episodes/20261205T191719-d32553f6bcde.jsonl",
+      "sha256": "15d5aa07519c4f78a619c488bde0dea929d1991d1f13ea2146bb5ed52716544a",
+      "seed": 137,
+      "pose_hash": "6e5e9753cbc59575621d24dfef57820de7c0dd2b145fd3ab87005a7c7de3c9d3"
+    },
+    {
+      "episode_id": "20261205T192322-a51e569670dc",
+      "path": "../episodes/20261205T192322-a51e569670dc.jsonl",
+      "sha256": "06b06acfd3515270fdab4e1db0b75d7461307996f28e7eb08798e56540e53d71",
+      "seed": 153,
+      "pose_hash": "7145ac2adda42cdce6383c2259865ce279e1e38cc411e64a4371fc26b34ba205"
+    }
+  ],
+  "validation": [
+    {
+      "episode_id": "20261205T193804-68144b33616c",
+      "path": "../episodes/20261205T193804-68144b33616c.jsonl",
+      "sha256": "590278d70537337732d707451e5d7bc9ae993fef7a47a33a72cc698f2fc31869",
+      "seed": 193,
+      "pose_hash": "db23999a736e55e47a9ee83939b17947d80965dbab9bfdd1c599ce405ec3b620"
+    },
+    {
+      "episode_id": "20261205T193209-a975eadf90a0",
+      "path": "../episodes/20261205T193209-a975eadf90a0.jsonl",
+      "sha256": "63e5b2a77e3e0b1f459b881e47f678c46b8c91cb9a091784ebc9db2f7d4068e3",
+      "seed": 176,
+      "pose_hash": "0f70c296d80b2cdd7d343055ba56138901b2c370680aa160ec4425eb22d5d13a"
+    },
+    {
+      "episode_id": "20261205T193604-50dae36626b3",
+      "path": "../episodes/20261205T193604-50dae36626b3.jsonl",
+      "sha256": "20cfe8ca33704711966b5e1eb420eb3460192447f1566944d5cf7f7550a6eb91",
+      "seed": 187,
+      "pose_hash": "b89a881d3155ba1162949f87393eede67aeabf7287700d1242dd937a103e2235"
+    },
+    {
+      "episode_id": "20261205T193148-fb2c9f3c5c81",
+      "path": "../episodes/20261205T193148-fb2c9f3c5c81.jsonl",
+      "sha256": "378823a4326852bb37e1d68317e4047db6c3734bd030740f1f91a3e3db242b5e",
+      "seed": 174,
+      "pose_hash": "7d4e0573753b22219052ea399613a48933adc5a21ef9b17b99e3e9033fec3096"
+    },
+    {
+      "episode_id": "20261205T192115-fd9687eed066",
+      "path": "../episodes/20261205T192115-fd9687eed066.jsonl",
+      "sha256": "7af3c2a948bfb34c055e72276180f277df583966574571a0e53ec9641d42aa23",
+      "seed": 146,
+      "pose_hash": "2177f921cb5c62b032728687dabab2176f97eacc9e28ba07d7c1c9aa90050208"
+    },
+    {
+      "episode_id": "20261205T192830-23688c99cdbb",
+      "path": "../episodes/20261205T192830-23688c99cdbb.jsonl",
+      "sha256": "0ef3175b954612589733831e25da16bfecd2d702ffde2ed7d5ce472dc6e9727d",
+      "seed": 164,
+      "pose_hash": "89d0457c78194e4c138cd6e7e11a366e1f59b747d8439000c19ef4385a7db4c4"
+    },
+    {
+      "episode_id": "20261205T192852-f762324c7931",
+      "path": "../episodes/20261205T192852-f762324c7931.jsonl",
+      "sha256": "0a4d76bb36e4e44068315a5886cf034aee94f74fbe733791d765e0a7bc651185",
+      "seed": 165,
+      "pose_hash": "400ef145e4de72fd20d43218831002366161efaf0ffd7770140ffcd4105dc460"
+    },
+    {
+      "episode_id": "20261205T192048-a43766fe946e",
+      "path": "../episodes/20261205T192048-a43766fe946e.jsonl",
+      "sha256": "1c97e56090526a592ac1c393c2d474349149b0874c61c5b0278a3546723d71ef",
+      "seed": 145,
+      "pose_hash": "ec194e6c880be7aa19b8e96bc102e58a5d08724fbe531327d8bf596cab828dc4"
+    },
+    {
+      "episode_id": "20261205T192518-da1555306464",
+      "path": "../episodes/20261205T192518-da1555306464.jsonl",
+      "sha256": "fe4747ff07bf6d8d2624e02bba0de0c5ac270a5ff912104623c28b3fc766932f",
+      "seed": 158,
+      "pose_hash": "79826270c99b3b64ea10ded21586ce88138c224fd67844dbc5f808708ba0ab4e"
+    },
+    {
+      "episode_id": "20261205T192404-1cc122fef2d0",
+      "path": "../episodes/20261205T192404-1cc122fef2d0.jsonl",
+      "sha256": "3765fe5e778267b32865312213ee6992fd88e7a77ef7f769a6dc9df0a243f5e0",
+      "seed": 155,
+      "pose_hash": "9233eaaf910a8bf3c88a98bd83d38d1731d9351b3c2f1745dbabb79d21442951"
+    }
+  ],
+  "excluded": [],
+  "development_only": false,
+  "base_manifest_sha256": null,
+  "stratification": "Fixed surface/profile grouping; wall validation shared by mixed and wall-only comparisons"
+}

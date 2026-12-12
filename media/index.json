@@ -1,0 +1,731 @@
+{
+  "created": "2026-12-11T22:19:14.313413-06:00",
+  "repository_revision": "874a9cffb6dbfb5b662fc63b95c89b68c05ad00d",
+  "counts": {
+    "figures": 48,
+    "videos": 0
+  },
+  "capture_method": "Actual application widgets and MuJoCo viewer captured on a private virtual X11 display. Standalone scenes rendered by MuJoCo. New control inputs were scripted; historical raw data was read only.",
+  "items": [
+    {
+      "file": "screenshots/workspace-guided-aligning.png",
+      "title": "Guided workspace: policy corrects alignment",
+      "caption": "Operator interface during guided alignment, combining Cartesian controls with the main MuJoCo viewport and two target alignment views.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F01",
+      "bytes": 544916,
+      "sha256": "57ea783e2b8018d0be28e917c5cbe40023978ea05bda02bfa2b249c2f9e3e178",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/workspace-guided-ready.png",
+      "title": "Guided workspace: ready to insert",
+      "caption": "Guided control with the insertion gate open after lateral and angular policy corrections satisfy the settling thresholds.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F02",
+      "bytes": 541202,
+      "sha256": "72eda97cc950debb1a0aee597d8d0f4d001923bd1d2e1bec2dd149e37a4278d3",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/workspace-guided-success.png",
+      "title": "Guided insertion: success feedback",
+      "caption": "Terminal insertion state for seed 42029, showing a depth of 36.6 mm and the success indicators in the operator and camera panels.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F03",
+      "bytes": 534647,
+      "sha256": "3f9197f45afa931b1a1ac74d71cca579ed990b1e79dd8a8f806e34fe776b500f",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/alignment-and-depth-cameras.png",
+      "title": "Two complementary alignment cameras",
+      "caption": "End on and lateral target views expose peg offset and insertion depth, with translucent fixture walls in the depth view.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F04",
+      "bytes": 82738,
+      "sha256": "3acbcd5134374c87adbc9a48f54c7d07322b2068e5936b277530d560fdc38bb3",
+      "width": 640,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-fixed-panel.png",
+      "title": "Testing controls: Fixed",
+      "caption": "Fixed arbitration controls set the policy coefficient from zero to one while displaying peg offset, tilt, insertion depth and contact force.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F05",
+      "bytes": 30709,
+      "sha256": "df05a532adbe6b22674084775f9c8c9a1de9158ae57c394d84214051aa70cf45",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-proximity-panel.png",
+      "title": "Testing controls: Proximity",
+      "caption": "Proximity arbitration displays the requested and applied policy coefficients as authority varies with the distance to the hole opening.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F06",
+      "bytes": 29725,
+      "sha256": "4f56504611641574a6f83fd24d9b410aff73192466c410e117b0b3b6aa0300c8",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-full-panel.png",
+      "title": "Testing controls: Full",
+      "caption": "Full arbitration exposes independent confidence, agreement and proximity weights alongside normalized ensemble disagreement and inference time.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F07",
+      "bytes": 45888,
+      "sha256": "782107f9c98f5b95f746155eba68cc3462a40f8d8f05f095dc59308cc1ae0895",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/testing-direct-panel.png",
+      "title": "Testing controls: Direct",
+      "caption": "Direct control disables policy authority while retaining Cartesian state readouts and continuous trial controls.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F08",
+      "bytes": 31132,
+      "sha256": "3a74636bfd5a1d8b8cc362c72a7cf2b82da83c8db725b90d13e4e51770db6dd7",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/controls-feedback-vectors-cameras.png",
+      "title": "Controls: precision, feedback and visualization",
+      "caption": "Operator controls expose precision scaling, hold, force feedback amplitude, camera selection and Cartesian velocity vector visualization.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F09",
+      "bytes": 33313,
+      "sha256": "7fd441dfca6de629ac67aa8a9d34d6d60bb10c2776ed8fa5103b469aaca737ac",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/training-collection-panel.png",
+      "title": "Training: demonstration collection controls",
+      "caption": "Demonstration collection controls select the task profile and wall placement, with start, retry, discard and stop actions for episode management.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F10",
+      "bytes": 31397,
+      "sha256": "b27dce8c65fd3e561942911da2437253826735dd2533583facda454a972e512d",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/hold-and-reposition-panel.png",
+      "title": "Hold and reposition controls",
+      "caption": "Hold suspends commanded motion while the operator repositions the stylus; Resume restores the relative control mapping.",
+      "source": "Current OperatorPanel, AlignmentViews and MuJoCo viewer; revision 874a9cf; scripted input, seed 42029",
+      "section": "Software interface",
+      "id": "F11",
+      "bytes": 33662,
+      "sha256": "64a4509f70dff946f1e9b398ef8b1a9ae42a1fcacc8b27927c3d239b36dd6b81",
+      "width": 480,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/recorded-collision-ui-replay.png",
+      "title": "Recorded human collision, reconstructed in the UI",
+      "caption": "Terminal joint readings from assisted trial 3 are rendered with the collision outcome, Cartesian state readouts and target alignment views.",
+      "source": "data/evaluation/run-20261207-164124/episodes/20261207T224232-aa5be466a5bc.jsonl; current UI renderer",
+      "section": "Software interface",
+      "id": "F12",
+      "bytes": 530050,
+      "sha256": "3845ae831ac0f44ecb737440d736bef2afb6d56665bcba54a120a6a1e5602d70",
+      "width": 2560,
+      "height": 1040,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/robot-workspace-overview.png",
+      "title": "Kinova Gen3 wall insertion workspace",
+      "caption": "The seven joint Kinova Gen3 model carries a cylindrical peg toward a wall mounted fixture under a six dimensional Cartesian command interface.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F13",
+      "bytes": 545369,
+      "sha256": "9daec408a01ab927ce661d7ef48237025932767b4187f3c1484357bcc7395c03",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/peg-offset-before-alignment.png",
+      "title": "Initial offset before policy alignment",
+      "caption": "The initial peg displacement is visible relative to the target opening before lateral and angular alignment corrections.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F14",
+      "bytes": 153925,
+      "sha256": "d8877f411cfa6173209eb4d6a492237ee1d991433253feac4a3df6ca69e5299b",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/guided-lateral-correction.png",
+      "title": "Policy correction at the peg tip",
+      "caption": "Policy and blended translational velocity vectors originate at the peg tip during lateral alignment with axial insertion gated.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F15",
+      "bytes": 311503,
+      "sha256": "4141cbdca7e942a365a82aa8267bef460398687c05186b7fa34faed507fb33fc",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/approach-hole-lining.png",
+      "title": "Approaching the colored hole interior",
+      "caption": "The peg approaches the yellow inner lining of the octagonal fixture, exposing the remaining clearance before contact.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F16",
+      "bytes": 241887,
+      "sha256": "0122faead7ae391970351483292d67dfa3e01a5b1385374ceb408fb663df22ef",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/insertion-cutaway.png",
+      "title": "Insertion depth in the transparent target",
+      "caption": "A translucent fixture reveals the peg position within the insertion channel while preserving the simulator contact geometry.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F17",
+      "bytes": 114558,
+      "sha256": "7abb70d3db50447cb68932ff569a1c426f0288237f90338454a4eb1adb305b5c",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/successful-bottom-contact.png",
+      "title": "Successful insertion at the inner base",
+      "caption": "The terminal peg configuration reaches the inner base of the fixture, satisfying the simulator insertion success criterion.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F18",
+      "bytes": 114633,
+      "sha256": "be7b6d81fdbf48053e5d6b8719f0ae3a523b7e0cf935c24a004d6c7b0fb7d39b",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/peg-tip-alignment.png",
+      "title": "Peg aligned with the opening",
+      "caption": "The target facing camera shows the peg cross section relative to the hole opening at the end of insertion.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F19",
+      "bytes": 103041,
+      "sha256": "4ce92420bed1f7526e4990f55361a7c9cdf16a470462fcfd8afc4aae0f4dca4e",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/wrist-camera-view.png",
+      "title": "Limitation: the configured wrist view is occluded",
+      "caption": "Tool geometry occludes the configured wrist camera during approach.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F20",
+      "bytes": 190389,
+      "sha256": "feb29e0ef2fd8bcc0f2673e870f9746af7addee3e9f6189c23d7158528da4780",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/human-policy-blended-vectors.png",
+      "title": "Human, policy and blended velocity vectors",
+      "caption": "Cyan, magenta and orange arrows represent human, policy and blended linear commands, with 0.1 m/s mapped to a 10 cm vector.",
+      "source": "Current MuJoCo model, revision 874a9cf; robust right-wall seed 42029; scripted input",
+      "section": "Simulation scenes",
+      "id": "F21",
+      "bytes": 231939,
+      "sha256": "ff8573eddad8ab5e49d355248d80509dd91ae05952bd70a30f65014e772cf80c",
+      "width": 1920,
+      "height": 1080,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/demonstration-dataset.png",
+      "title": "Demonstration dataset",
+      "caption": "The dataset contains 40 training and 10 validation episodes, totaling 44,235 control samples at 50 Hz; phase occupancy is derived from pose and contact state.",
+      "source": "runs/campaign-20261205T221558/snapshot/data/splits/wall.json and referenced raw episodes",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/demonstration-dataset.pdf",
+        "plots/demonstration-dataset.svg"
+      ],
+      "id": "F22",
+      "bytes": 108122,
+      "sha256": "7e657ed88c90965c2696b0493626979106f9d2740c2ce45f0367a8d12446682c",
+      "width": 2683,
+      "height": 1104,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/demonstration-trajectories.png",
+      "title": "Demonstration trajectories",
+      "caption": "Peg tip trajectories from 50 demonstrations are expressed in the hole frame, showing lateral convergence and insertion depth for the training and validation partitions.",
+      "source": "runs/campaign-20261205T221558/snapshot/data/splits/wall.json and referenced episodes",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/demonstration-trajectories.pdf",
+        "plots/demonstration-trajectories.svg"
+      ],
+      "id": "F23",
+      "bytes": 618907,
+      "sha256": "56e4b509d70f25751bd37d7664b2eea47d41ecaa4186415b4aa473c864b1369e",
+      "width": 2184,
+      "height": 1196,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/recorded-randomization.png",
+      "title": "Demonstration randomization",
+      "caption": "Empirical clearance, friction and command delay distributions cover 30 varied and 20 robust demonstrations using the parameters saved for each episode.",
+      "source": "media/source-data/demonstrations.csv, derived from frozen episode metadata",
+      "section": "Data collection",
+      "alternatives": [
+        "plots/recorded-randomization.pdf",
+        "plots/recorded-randomization.svg"
+      ],
+      "id": "F24",
+      "bytes": 91743,
+      "sha256": "6461775f5afcd3b2054d60b396407f69dcb6acfe14b5e0aae72b047cbd1b8491",
+      "width": 2465,
+      "height": 1012,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/data-scaling.png",
+      "title": "Training data and success rate",
+      "caption": "ACT and MLP success rates are evaluated with 10, 20 and 40 training demonstrations; points show three development repeats and lines connect their means.",
+      "source": "runs/campaign-20261205T221558/deliverables/learning-curve.csv",
+      "section": "Training",
+      "alternatives": [
+        "plots/data-scaling.pdf",
+        "plots/data-scaling.svg"
+      ],
+      "id": "F25",
+      "bytes": 142197,
+      "sha256": "ae3292d5fff592e43fe3e24176da8a5f397acca54dd7cea1505fb4a9c0488a5a",
+      "width": 2318,
+      "height": 1104,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/model-size-performance.png",
+      "title": "Model size and success rate",
+      "caption": "Routine insertion success is plotted against parameter count for the selected human trained models, with 100 trials evaluated per candidate.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json; inference-benchmark.json",
+      "section": "Training",
+      "alternatives": [
+        "plots/model-size-performance.pdf",
+        "plots/model-size-performance.svg"
+      ],
+      "id": "F26",
+      "bytes": 92625,
+      "sha256": "ef96184542ed474dce8538811b1467216b971ab785a7118922930b09ad7aeb94",
+      "width": 2252,
+      "height": 1110,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/training-loss.png",
+      "title": "Training loss",
+      "caption": "Normalized prior action L1 errors are shown for the deployed ACT and two MLP members; vertical markers identify the selected checkpoint steps.",
+      "source": "runs/campaign-20261205T221558/results/wall-projected-{act,mlp,mlp-seed1}/metrics.jsonl",
+      "section": "Training",
+      "alternatives": [
+        "plots/training-loss.pdf",
+        "plots/training-loss.svg"
+      ],
+      "id": "F27",
+      "bytes": 174047,
+      "sha256": "1590be70660c2b6bda824e8271e1703d6cf94ab48b49e5891f3a76ab67c82904",
+      "width": 2793,
+      "height": 1104,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/inference-latency.png",
+      "title": "Inference latency",
+      "caption": "The 95th percentile inference latency is measured over 370 observations per model and device and compared with the 20 ms control period.",
+      "source": "runs/campaign-20261205T221558/deliverables/inference-benchmark.json",
+      "section": "Implementation",
+      "alternatives": [
+        "plots/inference-latency.pdf",
+        "plots/inference-latency.svg"
+      ],
+      "id": "F28",
+      "bytes": 110399,
+      "sha256": "00077f20ed28de0816be3e6cd9436a66c305cfc57c40c078a06ce2ad4e450f0e",
+      "width": 2329,
+      "height": 1055,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/blending-formulas.png",
+      "title": "Blending weights",
+      "caption": "Proximity authority varies smoothly with distance; the Full mode surface shows confidence and agreement modulation at maximum normalized proximity.",
+      "source": "configs/shared_autonomy.json; src/intent_preserving_teleop/shared_control.py",
+      "section": "Implementation",
+      "alternatives": [
+        "plots/blending-formulas.pdf",
+        "plots/blending-formulas.svg"
+      ],
+      "id": "F29",
+      "bytes": 167604,
+      "sha256": "343d4c28d035b560322acc3915de8438fa019c2672a873f8816dd7a8b90dc885",
+      "width": 2420,
+      "height": 1067,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/system-control-path.png",
+      "title": "System architecture and control path",
+      "caption": "PHANToM commands and ensemble predictions pass through arbitration, Cartesian motion limits and damped least squares inverse kinematics before MuJoCo integration.",
+      "source": "scripts/run_teleop.py; src/intent_preserving_teleop/{teleop,learning,shared_control,simulation,operator_ui}.py",
+      "section": "Implementation",
+      "alternatives": [
+        "diagrams/system-control-path.pdf",
+        "diagrams/system-control-path.svg"
+      ],
+      "id": "F30",
+      "bytes": 236223,
+      "sha256": "a74745bd262bad297821bea466690f03325b5088c9f27943265d4f82dd9f61fb",
+      "width": 2978,
+      "height": 1724,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/policy-observations-ensemble.png",
+      "title": "Policy inputs, action chunks and ensemble",
+      "caption": "Four 15 dimensional task observations form a 60 dimensional history input; one ACT and two MLPs predict 20 step Cartesian action chunks for temporal aggregation.",
+      "source": "src/intent_preserving_teleop/{task_state,learning}.py; configs/shared_autonomy.json",
+      "section": "Implementation",
+      "alternatives": [
+        "diagrams/policy-observations-ensemble.pdf",
+        "diagrams/policy-observations-ensemble.svg"
+      ],
+      "id": "F31",
+      "bytes": 309612,
+      "sha256": "a8b5111cc4642676880fed4f0e5397ced1aefbf63ca58614f7130bdfb2624fba",
+      "width": 2978,
+      "height": 1933,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/autonomous-success.png",
+      "title": "Autonomous success rates",
+      "caption": "Autonomous success counts compare 100 routine trials with 26 recovery handoffs from 13 seeds across human trained policies, synthetic policies and a geometric controller.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/autonomous-success.pdf",
+        "plots/autonomous-success.svg"
+      ],
+      "id": "F32",
+      "bytes": 161673,
+      "sha256": "117beb455e0cd27e637ccd1a5ee6299f45599e95fb3bb354f8e9da5223d9be6a",
+      "width": 3043,
+      "height": 1289,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/autonomous-time-force.png",
+      "title": "Completion time and contact force",
+      "caption": "Median successful completion time and the 95th percentile of episode peak contact force characterize the routine behavior of five human trained policies.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/autonomous-time-force.pdf",
+        "plots/autonomous-time-force.svg"
+      ],
+      "id": "F33",
+      "bytes": 144156,
+      "sha256": "0c20d3a65d495eae43e95332f5d27fd3dac099787bc8675a11d4785901f5d998",
+      "width": 2852,
+      "height": 1104,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/transfer-robustness.png",
+      "title": "Transfer performance",
+      "caption": "Success counts are compared across six transfer conditions, with 20 trials per condition covering wall placement, clearance, delay, noise, offset and tilt.",
+      "source": "runs/campaign-20261205T221558/deliverables/results.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/transfer-robustness.pdf",
+        "plots/transfer-robustness.svg"
+      ],
+      "id": "F34",
+      "bytes": 164057,
+      "sha256": "205e532d96b4a2e2805240b00bda586dd902ecb68f7d77fbd413a1f5c5e9a6b6",
+      "width": 2955,
+      "height": 1021,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-overview.png",
+      "title": "Human trial results",
+      "caption": "Direct and Proximity assisted control each achieve six successes in ten attempts; the duration plot includes all attempts and marks the condition means.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-overview.pdf",
+        "plots/human-pilot-overview.svg"
+      ],
+      "id": "F35",
+      "bytes": 92583,
+      "sha256": "e155dc4e666919e22db1bdb0b21a92fb30e54cff797985190b30725c10676bbb",
+      "width": 2295,
+      "height": 1058,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-pairs.png",
+      "title": "Paired trial outcomes",
+      "caption": "Outcome cells and connected duration measurements pair Direct and Proximity trials by identical task configuration across ten evaluation seeds.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-pairs.pdf",
+        "plots/human-pilot-pairs.svg"
+      ],
+      "id": "F36",
+      "bytes": 200942,
+      "sha256": "1b2feeadf7622c75029a2b01d3d908c58ce1a07a0550b407d96f3bdd08258928",
+      "width": 2791,
+      "height": 1104,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/human-pilot-ratings.png",
+      "title": "Ratings and completion times",
+      "caption": "Discrete ease ratings are counted for all attempts, while successful completion times are shown for the six successful trials in each condition.",
+      "source": "report/evaluation/run-20261207-164124/report.json; data/evaluation/run-20261207-164124/protocol.json",
+      "section": "Results",
+      "alternatives": [
+        "plots/human-pilot-ratings.pdf",
+        "plots/human-pilot-ratings.svg"
+      ],
+      "id": "F37",
+      "bytes": 99060,
+      "sha256": "c62bfaa7cc24fcba400b8a20b093ca9719acf2ec7144ef65765bbc254571286e",
+      "width": 2273,
+      "height": 1067,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/recorded-success-failure.png",
+      "title": "Insertion and collision signals",
+      "caption": "Assisted trials 6 and 3 illustrate successful insertion and collision through lateral offset, peg tilt, insertion depth and contact force trajectories.",
+      "source": "data/evaluation/run-20261207-164124/episodes/20261207T224424-353694636fc5, 20261207T224232-aa5be466a5bc",
+      "section": "Results",
+      "alternatives": [
+        "plots/recorded-success-failure.pdf",
+        "plots/recorded-success-failure.svg"
+      ],
+      "id": "F38",
+      "bytes": 266342,
+      "sha256": "51f7bd55ae50f15e0ba9f16e295e48f083a2ac8d33afc7ffa478f1644dd1ac1f",
+      "width": 2515,
+      "height": 1658,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/uncertainty-warning-limits.png",
+      "title": "Uncertainty warnings",
+      "caption": "Warning counts compare failures detected at least 200 ms before termination with warnings during successful episodes for three ensemble configurations.",
+      "source": "runs/campaign-20261205T221558/deliverables/report.md, Confidence and deployment limits",
+      "section": "Results",
+      "alternatives": [
+        "plots/uncertainty-warning-limits.pdf",
+        "plots/uncertainty-warning-limits.svg"
+      ],
+      "id": "F39",
+      "bytes": 124907,
+      "sha256": "5d34954f488953f12f73428e31771f31415448228a28a9bda080b1085ac4c7f6",
+      "width": 2589,
+      "height": 1020,
+      "kind": "figure"
+    },
+    {
+      "file": "scenes/guided-insertion-storyboard.png",
+      "title": "Guided insertion in four stages",
+      "caption": "Four cutaway states show the transition from initial offset through policy alignment and insertion to inner base contact.",
+      "source": "media/source-data/guided-scripted-rollout.csv; scripted MuJoCo state replay",
+      "section": "Current guided demo",
+      "id": "F40",
+      "bytes": 158752,
+      "sha256": "24c045c64ffe2b31f824f33253bc5e0f925606ddae5750c2fbbaa44e3b867e56",
+      "width": 1800,
+      "height": 1160,
+      "kind": "figure"
+    },
+    {
+      "file": "plots/guided-policy-gate.png",
+      "title": "Guided insertion gate",
+      "caption": "Policy lateral and angular velocities determine the guided insertion gate; the lower trace compares predicted axial speed with the permitted forward command.",
+      "source": "media/source-data/guided-scripted-rollout.csv; current shared_control.py at revision 874a9cf",
+      "section": "Current guided demo",
+      "alternatives": [
+        "plots/guided-policy-gate.pdf",
+        "plots/guided-policy-gate.svg"
+      ],
+      "id": "F41",
+      "bytes": 197669,
+      "sha256": "1664217179c34606d3298aff2d0476a1a45aec8edaa06e93740d47d3eb6add0b",
+      "width": 2462,
+      "height": 1658,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/guided-axis-and-gate.png",
+      "title": "Guided mode: axis allocation and policy gate",
+      "caption": "Guided control assigns axial motion to human input and lateral and angular motion to the policy, with settling thresholds, hysteresis and a policy speed ceiling.",
+      "source": "src/intent_preserving_teleop/shared_control.py at revision 874a9cf",
+      "section": "Current guided demo",
+      "alternatives": [
+        "diagrams/guided-axis-and-gate.pdf",
+        "diagrams/guided-axis-and-gate.svg"
+      ],
+      "id": "F42",
+      "bytes": 263286,
+      "sha256": "c11ec9e4824bfb48f6f56ae85616fc65f324464b0fb2b8b16fa07704a6bba93b",
+      "width": 2978,
+      "height": 1933,
+      "kind": "figure"
+    },
+    {
+      "file": "diagrams/experiment-evidence-map.png",
+      "title": "Dataset and experiment evidence map",
+      "caption": "The experiment structure connects demonstration selection and model training to autonomous benchmarks, paired human trials and guided control demonstrations.",
+      "source": "campaign dataset-summary.json and deliverables/results.json; human pilot report.json; current guided capture",
+      "section": "Report planning",
+      "alternatives": [
+        "diagrams/experiment-evidence-map.pdf",
+        "diagrams/experiment-evidence-map.svg"
+      ],
+      "id": "F43",
+      "bytes": 235874,
+      "sha256": "1eac86db4b5e24ecff32ed8a8b5736e7e4b6202631e2991440b9986d3867a01c",
+      "width": 2978,
+      "height": 1724,
+      "kind": "figure"
+    },
+    {
+      "file": "sequences/guided-policy-only-rollout.png",
+      "title": "Guided insertion sequence",
+      "caption": "Six temporal samples show guided peg alignment and axial insertion in the main viewport and two target views; the cutaway reveals displacement along the insertion channel.",
+      "source": "videos/guided-policy-only-rollout.mp4",
+      "section": "Motion sequences",
+      "id": "F44",
+      "bytes": 1004712,
+      "sha256": "29ba298fcab605b053785ad52e6f2688bcafeea94b1ba038ae87f259f44db54d",
+      "width": 2928,
+      "height": 1088,
+      "kind": "figure",
+      "alternatives": [
+        "sequences/guided-policy-only-rollout.pdf"
+      ]
+    },
+    {
+      "file": "sequences/autonomous-routine-comparison.png",
+      "title": "Autonomous insertion sequence",
+      "caption": "Rows compare the human ensemble, synthetic ACT and geometric controller on a common insertion task; columns advance through six motion selected times using overview and depth views.",
+      "source": "videos/autonomous-routine-comparison.mp4",
+      "section": "Motion sequences",
+      "id": "F45",
+      "bytes": 1485536,
+      "sha256": "52531940a2cbef67d2d8f7bd66af4a0f04add9ff82f94dc7a8cb2395e769498e",
+      "width": 3180,
+      "height": 1990,
+      "kind": "figure",
+      "alternatives": [
+        "sequences/autonomous-routine-comparison.pdf"
+      ]
+    },
+    {
+      "file": "sequences/autonomous-recovery-comparison.png",
+      "title": "Autonomous recovery sequence",
+      "caption": "Matched recovery trajectories are compared at six times for the human ensemble, synthetic ACT and geometric controller, exposing lateral correction and subsequent axial insertion.",
+      "source": "videos/autonomous-recovery-comparison.mp4",
+      "section": "Motion sequences",
+      "id": "F46",
+      "bytes": 1452601,
+      "sha256": "c42453c80baf5db08b59e94c029b307343f344e498ea9aa1175acf54704b3606",
+      "width": 3180,
+      "height": 1990,
+      "kind": "figure",
+      "alternatives": [
+        "sequences/autonomous-recovery-comparison.pdf"
+      ]
+    },
+    {
+      "file": "sequences/autonomous-recovery-failure.png",
+      "title": "Recovery failure sequence",
+      "caption": "The selected recovery failure is shown across six times and three controllers, allowing the stalled human ensemble trajectory to be compared with the reference insertion motions.",
+      "source": "videos/autonomous-recovery-failure.mp4",
+      "section": "Motion sequences",
+      "id": "F47",
+      "bytes": 1408608,
+      "sha256": "c1d16a89a30227951c21faea317693809f13517aecc282838e9b3dd8a2109c42",
+      "width": 3180,
+      "height": 1990,
+      "kind": "figure",
+      "alternatives": [
+        "sequences/autonomous-recovery-failure.pdf"
+      ]
+    },
+    {
+      "file": "Screenshot from 2026-12-07 18-06-16.png",
+      "title": "Original workstation screenshot 7 December",
+      "caption": "The PHANToM driver, Cartesian operator panel and MuJoCo alignment cameras are displayed together in the workstation capture from 7 December.",
+      "source": "Original file already present in media/ before this task; filename and desktop date show 7 December",
+      "section": "Historical context",
+      "id": "F48",
+      "bytes": 1325405,
+      "sha256": "6e65558489d9a5a83bac716b67914c9d61c0c5577a940fb7852366829664280f",
+      "width": 3840,
+      "height": 2160,
+      "kind": "figure"
+    }
+  ]
+}

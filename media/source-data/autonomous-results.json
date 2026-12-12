@@ -1,0 +1,1437 @@
+{
+  "protocol_sha256": "22545c1e3daa1a6fa20260df9cb8bc641b288f75e00d60dca39e1fa1ad27f73a",
+  "final": {
+    "human": {
+      "label": "Human ACT + MLP ensemble",
+      "source": "human-only",
+      "role": "Primary human-trained candidate; 49/50 routine and 16/20 recovery development successes",
+      "routine": {
+        "trials": 100,
+        "successes": 100,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 18.68,
+          "p95": 21.846999999999998,
+          "mean": 18.8106
+        },
+        "successful_path_m": {
+          "median": 0.4506928492677318,
+          "p95": 0.5477203569615646,
+          "mean": 0.45506575962455
+        },
+        "peak_contact_force_n": {
+          "median": 3.552875517891291,
+          "p95": 11.997031980491942,
+          "maximum": 23.791063122060905
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7284006025874987,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 22,
+        "success_rate": 0.8461538461538461,
+        "failures": {
+          "failure_jammed": 4
+        },
+        "success_time_s": {
+          "median": 13.719999999999999,
+          "p95": 19.516000000000002,
+          "mean": 10.45909090909091
+        },
+        "successful_path_m": {
+          "median": 0.06831117191249371,
+          "p95": 0.09400383923183035,
+          "mean": 0.05690758716918951
+        },
+        "peak_contact_force_n": {
+          "median": 5.183114841698811,
+          "p95": 38.28017230499139,
+          "maximum": 38.95902894112047
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 10,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.49743624053272495,
+          0.9182047128150143
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w08/evaluation/final-human",
+        "recovery": "harvest/w08/recovery/final-human"
+      }
+    },
+    "human-mlp": {
+      "label": "Human chunked MLP",
+      "source": "human-only",
+      "role": "Simpler baseline; 50/50 routine and 14/20 recovery development successes",
+      "routine": {
+        "trials": 100,
+        "successes": 100,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 18.15,
+          "p95": 20.422,
+          "mean": 18.0926
+        },
+        "successful_path_m": {
+          "median": 0.43790247085378936,
+          "p95": 0.4921055995681066,
+          "mean": 0.43373553481208554
+        },
+        "peak_contact_force_n": {
+          "median": 13.078144464191082,
+          "p95": 23.125286892717135,
+          "maximum": 37.175297467613454
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.23531416663900018,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 21,
+        "success_rate": 0.8076923076923077,
+        "failures": {
+          "failure_jammed": 5
+        },
+        "success_time_s": {
+          "median": 11.96,
+          "p95": 16.34,
+          "mean": 9.663809523809524
+        },
+        "successful_path_m": {
+          "median": 0.06447750712276394,
+          "p95": 0.08858479414643336,
+          "mean": 0.054433618508736
+        },
+        "peak_contact_force_n": {
+          "median": 13.20603177659563,
+          "p95": 35.064720507611256,
+          "maximum": 36.49014444410061
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 9,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.42369343180549035,
+          0.8731929634428948
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w03/evaluation/final-human-mlp",
+        "recovery": "harvest/w03/recovery/final-human-mlp"
+      }
+    },
+    "human-act": {
+      "label": "Human ACT",
+      "source": "human-only",
+      "role": "ACT baseline; 42/50 routine and 16/20 recovery development successes",
+      "routine": {
+        "trials": 100,
+        "successes": 86,
+        "success_rate": 0.86,
+        "failures": {
+          "failure_timeout": 10,
+          "failure_collision": 4
+        },
+        "success_time_s": {
+          "median": 18.060000000000002,
+          "p95": 22.59,
+          "mean": 18.330930232558142
+        },
+        "successful_path_m": {
+          "median": 0.44736896417524663,
+          "p95": 0.5839617499534662,
+          "mean": 0.4548251504392179
+        },
+        "peak_contact_force_n": {
+          "median": 18.572936684463336,
+          "p95": 34.35140339068693,
+          "maximum": 67.20937987443615
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.5568547474686056,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.7786281178903616,
+          0.9147365634006086
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 20,
+        "success_rate": 0.7692307692307693,
+        "failures": {
+          "failure_collision": 4,
+          "failure_jammed": 2
+        },
+        "success_time_s": {
+          "median": 14.22,
+          "p95": 20.01,
+          "mean": 11.567000000000002
+        },
+        "successful_path_m": {
+          "median": 0.07143691038254799,
+          "p95": 0.10750061425748002,
+          "mean": 0.06723490299414345
+        },
+        "peak_contact_force_n": {
+          "median": 19.164866721102282,
+          "p95": 40.63201847889249,
+          "maximum": 75.40435808414699
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 7,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.29143795714506004,
+          0.7679393219046169
+        ]
+      },
+      "artifacts": {
+        "routine": "snapshot/evaluation/final-human-act",
+        "recovery": "snapshot/recovery/final-human-act"
+      }
+    },
+    "human-compact": {
+      "label": "Human compact ACT",
+      "source": "human-only",
+      "role": "Compact baseline; 47/50 routine and 14/20 recovery development successes",
+      "routine": {
+        "trials": 100,
+        "successes": 78,
+        "success_rate": 0.78,
+        "failures": {
+          "failure_collision": 19,
+          "failure_jammed": 3
+        },
+        "success_time_s": {
+          "median": 16.759999999999998,
+          "p95": 21.76,
+          "mean": 17.350256410256414
+        },
+        "successful_path_m": {
+          "median": 0.41156631775822977,
+          "p95": 0.551256369954091,
+          "mean": 0.4328842278125745
+        },
+        "peak_contact_force_n": {
+          "median": 23.30056687141601,
+          "p95": 49.54455861115213,
+          "maximum": 58.233913710936434
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.699262076523155,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.6892964648501421,
+          0.8499871761539459
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 19,
+        "success_rate": 0.7307692307692307,
+        "failures": {
+          "failure_collision": 5,
+          "failure_jammed": 2
+        },
+        "success_time_s": {
+          "median": 13.98,
+          "p95": 20.5,
+          "mean": 11.330526315789475
+        },
+        "successful_path_m": {
+          "median": 0.06832413554557548,
+          "p95": 0.09491689633524011,
+          "mean": 0.05625329095775707
+        },
+        "peak_contact_force_n": {
+          "median": 24.393474461400906,
+          "p95": 45.62974496572484,
+          "maximum": 52.60446834325492
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 7,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.29143795714506004,
+          0.7679393219046169
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w03/evaluation/final-human-compact",
+        "recovery": "harvest/w03/recovery/final-human-compact"
+      }
+    },
+    "human-act-ensemble": {
+      "label": "Human ACT ensemble",
+      "source": "human-only",
+      "role": "Architecture-matched ensemble comparison; development evaluation still finishing when protocol frozen",
+      "routine": {
+        "trials": 100,
+        "successes": 77,
+        "success_rate": 0.77,
+        "failures": {
+          "failure_collision": 16,
+          "failure_jammed": 7
+        },
+        "success_time_s": {
+          "median": 12.200000000000001,
+          "p95": 16.616000000000003,
+          "mean": 12.642077922077922
+        },
+        "successful_path_m": {
+          "median": 0.31982418053684264,
+          "p95": 0.5054148939845483,
+          "mean": 0.3354399795331447
+        },
+        "peak_contact_force_n": {
+          "median": 26.82589642054893,
+          "p95": 48.13723234635277,
+          "maximum": 81.8425777097878
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 3.411905493703671,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.6784561697712622,
+          0.8415673411969654
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 21,
+        "success_rate": 0.8076923076923077,
+        "failures": {
+          "failure_collision": 2,
+          "failure_jammed": 3
+        },
+        "success_time_s": {
+          "median": 8.9,
+          "p95": 13.0,
+          "mean": 7.51047619047619
+        },
+        "successful_path_m": {
+          "median": 0.06728898290393844,
+          "p95": 0.09817931832758167,
+          "mean": 0.05867892646638533
+        },
+        "peak_contact_force_n": {
+          "median": 25.35295206393244,
+          "p95": 40.602911619693586,
+          "maximum": 41.87861817130854
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 9,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.42369343180549035,
+          0.8731929634428948
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w08/evaluation/final-human-act-ensemble",
+        "recovery": "harvest/w08/recovery/final-human-act-ensemble"
+      }
+    },
+    "synthetic": {
+      "label": "Synthetic recovery ACT",
+      "source": "synthetic-only",
+      "role": "Primary simulator-trained candidate; 50/50 routine and 20/20 recovery development successes",
+      "routine": {
+        "trials": 100,
+        "successes": 100,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.4,
+          "p95": 6.303999999999999,
+          "mean": 5.347799999999999
+        },
+        "successful_path_m": {
+          "median": 0.18837476719681712,
+          "p95": 0.2221916267700274,
+          "mean": 0.1881623141815295
+        },
+        "peak_contact_force_n": {
+          "median": 4.878678740825382,
+          "p95": 6.795398748575007,
+          "maximum": 7.386884006784555
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.556722351233475,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 26,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 4.27,
+          "p95": 5.95,
+          "mean": 4.620769230769231
+        },
+        "successful_path_m": {
+          "median": 0.09149465174836552,
+          "p95": 0.1205238223070981,
+          "mean": 0.10174996100648523
+        },
+        "peak_contact_force_n": {
+          "median": 4.10704080389604,
+          "p95": 7.345089876972668,
+          "maximum": 10.515402138578736
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 13,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.7719046276458016,
+          0.9999999999999999
+        ]
+      },
+      "artifacts": {
+        "routine": "snapshot/evaluation/final-synthetic",
+        "recovery": "snapshot/recovery/final-synthetic"
+      }
+    },
+    "synthetic-ensemble": {
+      "label": "Synthetic compact ACT ensemble",
+      "source": "synthetic-only",
+      "role": "Compact bootstrap ensemble comparison; development evaluation still finishing when protocol frozen",
+      "routine": {
+        "trials": 100,
+        "successes": 100,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.34,
+          "p95": 6.244,
+          "mean": 5.322399999999999
+        },
+        "successful_path_m": {
+          "median": 0.18654991037156105,
+          "p95": 0.22231099450595998,
+          "mean": 0.18706247053046351
+        },
+        "peak_contact_force_n": {
+          "median": 4.521704031705131,
+          "p95": 6.132313229903912,
+          "maximum": 7.665644431688337
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 2.0427173702046275,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 25,
+        "success_rate": 0.9615384615384616,
+        "failures": {
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 4.04,
+          "p95": 5.627999999999999,
+          "mean": 4.0544
+        },
+        "successful_path_m": {
+          "median": 0.09052228411129624,
+          "p95": 0.11430956390359644,
+          "mean": 0.08761558151044606
+        },
+        "peak_contact_force_n": {
+          "median": 4.325105785195962,
+          "p95": 9.827257954175531,
+          "maximum": 53.585459642545665
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 12,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.6668604907890041,
+          0.9862895787574435
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w01/evaluation/final-synthetic-ensemble",
+        "recovery": "harvest/w01/recovery/final-synthetic-ensemble"
+      }
+    },
+    "geometric": {
+      "label": "Geometric reference",
+      "source": "scripted",
+      "role": "Known-state controller reference; no learned parameters",
+      "routine": {
+        "trials": 100,
+        "successes": 100,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.5200000000000005,
+          "p95": 6.582,
+          "mean": 5.4841999999999995
+        },
+        "successful_path_m": {
+          "median": 0.1899327425408338,
+          "p95": 0.2289516226449402,
+          "mean": 0.19021919103645704
+        },
+        "peak_contact_force_n": {
+          "median": 3.8578899059063003,
+          "p95": 4.631472419626522,
+          "maximum": 5.2280878248390055
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04768599756062031,
+        "invalid_recordings": 0,
+        "success_rate_95ci": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "recovery": {
+        "trials": 26,
+        "successes": 26,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 4.86,
+          "p95": 18.765,
+          "mean": 9.590769230769231
+        },
+        "successful_path_m": {
+          "median": 0.13562178824722984,
+          "p95": 0.3434683244863014,
+          "mean": 0.1906305448697242
+        },
+        "peak_contact_force_n": {
+          "median": 3.9479803334873402,
+          "p95": 7.415349143762802,
+          "maximum": 10.520400100217287
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": null,
+        "invalid_recordings": 0,
+        "independent_seeds": 13,
+        "seeds_with_both_handoffs_successful": 13,
+        "all_handoffs_successful_seed_rate_95ci": [
+          0.7719046276458016,
+          0.9999999999999999
+        ]
+      },
+      "artifacts": {
+        "routine": "harvest/w01/evaluation/final-geometric",
+        "recovery": "harvest/w01/recovery/final-geometric"
+      }
+    }
+  },
+  "paired_routine_comparisons": [
+    {
+      "first": "human",
+      "second": "human-mlp",
+      "success_rate_difference": 0.0,
+      "paired_bootstrap_95ci": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Empirical paired bootstrap can collapse when all pairs agree; it does not establish equivalence.",
+      "first_only_success": 0,
+      "second_only_success": 0
+    },
+    {
+      "first": "human-mlp",
+      "second": "human-act",
+      "success_rate_difference": 0.14,
+      "paired_bootstrap_95ci": [
+        0.08,
+        0.21
+      ],
+      "limitation": "Empirical paired bootstrap can collapse when all pairs agree; it does not establish equivalence.",
+      "first_only_success": 14,
+      "second_only_success": 0
+    },
+    {
+      "first": "synthetic",
+      "second": "human",
+      "success_rate_difference": 0.0,
+      "paired_bootstrap_95ci": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Empirical paired bootstrap can collapse when all pairs agree; it does not establish equivalence.",
+      "first_only_success": 0,
+      "second_only_success": 0
+    },
+    {
+      "first": "synthetic-ensemble",
+      "second": "synthetic",
+      "success_rate_difference": 0.0,
+      "paired_bootstrap_95ci": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Empirical paired bootstrap can collapse when all pairs agree; it does not establish equivalence.",
+      "first_only_success": 0,
+      "second_only_success": 0
+    }
+  ],
+  "transfer": {
+    "human": {
+      "left-nominal": {
+        "trials": 20,
+        "successes": 18,
+        "success_rate": 0.9,
+        "failures": {
+          "failure_jammed": 1,
+          "failure_out_of_bounds": 1
+        },
+        "success_time_s": {
+          "median": 18.3,
+          "p95": 22.211,
+          "mean": 18.48888888888889
+        },
+        "successful_path_m": {
+          "median": 0.4380098228509739,
+          "p95": 0.5354899211987426,
+          "mean": 0.44626963864741825
+        },
+        "peak_contact_force_n": {
+          "median": 3.70177581684734,
+          "p95": 7.598514439975521,
+          "maximum": 30.737862938408462
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7443517106585205,
+        "invalid_recordings": 0
+      },
+      "right-tight": {
+        "trials": 20,
+        "successes": 18,
+        "success_rate": 0.9,
+        "failures": {
+          "failure_jammed": 1,
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 17.08,
+          "p95": 20.642999999999997,
+          "mean": 17.195555555555558
+        },
+        "successful_path_m": {
+          "median": 0.41784947397848915,
+          "p95": 0.5107062367367258,
+          "mean": 0.421578494325338
+        },
+        "peak_contact_force_n": {
+          "median": 17.546269778937628,
+          "p95": 41.434112628807114,
+          "maximum": 71.43005987801757
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7331261668005027,
+        "invalid_recordings": 0
+      },
+      "right-delayed": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 18.740000000000002,
+          "p95": 21.779999999999994,
+          "mean": 18.93894736842105
+        },
+        "successful_path_m": {
+          "median": 0.4465966644800564,
+          "p95": 0.5851854005192408,
+          "mean": 0.4587268796416768
+        },
+        "peak_contact_force_n": {
+          "median": 3.591759193944074,
+          "p95": 11.99863964089799,
+          "maximum": 38.128195254341726
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7224671057192609,
+        "invalid_recordings": 0
+      },
+      "right-noisy": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 18.5,
+          "p95": 21.549999999999994,
+          "mean": 18.67157894736842
+        },
+        "successful_path_m": {
+          "median": 2.1002258757267036,
+          "p95": 2.473831691262574,
+          "mean": 2.1214665296746404
+        },
+        "peak_contact_force_n": {
+          "median": 3.693794754800905,
+          "p95": 17.10119199012768,
+          "maximum": 41.50100271931474
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7395406481227838,
+        "invalid_recordings": 0
+      },
+      "right-shifted": {
+        "trials": 20,
+        "successes": 14,
+        "success_rate": 0.7,
+        "failures": {
+          "failure_jammed": 3,
+          "failure_collision": 3
+        },
+        "success_time_s": {
+          "median": 20.82,
+          "p95": 25.826999999999998,
+          "mean": 20.94857142857143
+        },
+        "successful_path_m": {
+          "median": 0.514399614858275,
+          "p95": 0.6728784022357298,
+          "mean": 0.5293854755951741
+        },
+        "peak_contact_force_n": {
+          "median": 4.239945547211048,
+          "p95": 494.61254731479397,
+          "maximum": 9130.13766842428
+        },
+        "obstacle_collision_events": 1,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7330683403997682,
+        "invalid_recordings": 0
+      },
+      "right-tilted": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 18.56,
+          "p95": 22.16799999999999,
+          "mean": 19.07052631578948
+        },
+        "successful_path_m": {
+          "median": 0.4643422047003763,
+          "p95": 0.5322477208413678,
+          "mean": 0.4657676001670051
+        },
+        "peak_contact_force_n": {
+          "median": 3.315002810370964,
+          "p95": 14.0925972221306,
+          "maximum": 34.564182266617365
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.7368045300827362,
+        "invalid_recordings": 0
+      }
+    },
+    "human-mlp": {
+      "left-nominal": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 18.44,
+          "p95": 20.451999999999998,
+          "mean": 18.09684210526316
+        },
+        "successful_path_m": {
+          "median": 0.4403613123571783,
+          "p95": 0.5053909023366663,
+          "mean": 0.436131421639714
+        },
+        "peak_contact_force_n": {
+          "median": 8.2822540875845,
+          "p95": 21.29569990743701,
+          "maximum": 30.49324484307023
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.23420762736350298,
+        "invalid_recordings": 0
+      },
+      "right-tight": {
+        "trials": 20,
+        "successes": 12,
+        "success_rate": 0.6,
+        "failures": {
+          "failure_collision": 7,
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 17.33,
+          "p95": 19.197,
+          "mean": 16.873333333333335
+        },
+        "successful_path_m": {
+          "median": 0.4117548191970805,
+          "p95": 0.47235559475378297,
+          "mean": 0.4028434803354933
+        },
+        "peak_contact_force_n": {
+          "median": 26.665703402829717,
+          "p95": 56.40872791552108,
+          "maximum": 86.06258399886147
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.2387893560808152,
+        "invalid_recordings": 0
+      },
+      "right-delayed": {
+        "trials": 20,
+        "successes": 18,
+        "success_rate": 0.9,
+        "failures": {
+          "failure_jammed": 1,
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 18.490000000000002,
+          "p95": 20.581,
+          "mean": 18.08555555555556
+        },
+        "successful_path_m": {
+          "median": 0.44010640049349925,
+          "p95": 0.5038069153684614,
+          "mean": 0.4346961012685769
+        },
+        "peak_contact_force_n": {
+          "median": 14.043773147801843,
+          "p95": 36.919834309656906,
+          "maximum": 49.451774299341544
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 1,
+        "median_per_episode_p95_inference_ms": 0.23462254903279242,
+        "invalid_recordings": 0
+      },
+      "right-noisy": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 18.36,
+          "p95": 20.408,
+          "mean": 17.886315789473684
+        },
+        "successful_path_m": {
+          "median": 2.067913909473071,
+          "p95": 2.3594441552851713,
+          "mean": 2.0337317003368147
+        },
+        "peak_contact_force_n": {
+          "median": 12.494436633188975,
+          "p95": 23.128311218592916,
+          "maximum": 32.7742792316544
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.23285475908778608,
+        "invalid_recordings": 0
+      },
+      "right-shifted": {
+        "trials": 20,
+        "successes": 16,
+        "success_rate": 0.8,
+        "failures": {
+          "failure_collision": 2,
+          "failure_jammed": 1,
+          "failure_timeout": 1
+        },
+        "success_time_s": {
+          "median": 19.42,
+          "p95": 25.68,
+          "mean": 19.457500000000003
+        },
+        "successful_path_m": {
+          "median": 0.4757028701479994,
+          "p95": 0.6982495358895242,
+          "mean": 0.4973489526657295
+        },
+        "peak_contact_force_n": {
+          "median": 14.146634566411628,
+          "p95": 518.4179093041381,
+          "maximum": 9130.13766842428
+        },
+        "obstacle_collision_events": 1,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.23416434996761382,
+        "invalid_recordings": 0
+      },
+      "right-tilted": {
+        "trials": 20,
+        "successes": 19,
+        "success_rate": 0.95,
+        "failures": {
+          "failure_jammed": 1
+        },
+        "success_time_s": {
+          "median": 18.56,
+          "p95": 20.767999999999997,
+          "mean": 18.623157894736845
+        },
+        "successful_path_m": {
+          "median": 0.45630731786521017,
+          "p95": 0.5107541718570265,
+          "mean": 0.450777578722222
+        },
+        "peak_contact_force_n": {
+          "median": 12.942830494537205,
+          "p95": 24.899719611658554,
+          "maximum": 28.196936830166468
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.2383996034041047,
+        "invalid_recordings": 0
+      }
+    },
+    "synthetic": {
+      "left-nominal": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.1899999999999995,
+          "p95": 6.058000000000001,
+          "mean": 5.178
+        },
+        "successful_path_m": {
+          "median": 0.1807946571446377,
+          "p95": 0.22086661966308216,
+          "mean": 0.1837039722369848
+        },
+        "peak_contact_force_n": {
+          "median": 5.51878875853822,
+          "p95": 6.817298940716281,
+          "maximum": 7.15181888298813
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.5634790412150321,
+        "invalid_recordings": 0
+      },
+      "right-tight": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.15,
+          "p95": 6.002000000000001,
+          "mean": 5.172
+        },
+        "successful_path_m": {
+          "median": 0.1774232502274466,
+          "p95": 0.21908070893179044,
+          "mean": 0.18277672333028125
+        },
+        "peak_contact_force_n": {
+          "median": 5.336439992216977,
+          "p95": 6.58237247919293,
+          "maximum": 6.665192742049484
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.5770251819049008,
+        "invalid_recordings": 0
+      },
+      "right-delayed": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 4.890000000000001,
+          "p95": 5.740000000000001,
+          "mean": 4.951
+        },
+        "successful_path_m": {
+          "median": 0.1725703163848013,
+          "p95": 0.2144846661290761,
+          "mean": 0.1795688946850467
+        },
+        "peak_contact_force_n": {
+          "median": 9.170849053114939,
+          "p95": 10.891178551372724,
+          "maximum": 10.943194547231352
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.510823862918187,
+        "invalid_recordings": 0
+      },
+      "right-noisy": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.14,
+          "p95": 5.964,
+          "mean": 5.178
+        },
+        "successful_path_m": {
+          "median": 0.6039860411663067,
+          "p95": 0.7159789898103882,
+          "mean": 0.6070991624444557
+        },
+        "peak_contact_force_n": {
+          "median": 5.226121644415389,
+          "p95": 6.375928538655106,
+          "maximum": 7.210333446633384
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.5257872146321458,
+        "invalid_recordings": 0
+      },
+      "right-shifted": {
+        "trials": 20,
+        "successes": 17,
+        "success_rate": 0.85,
+        "failures": {
+          "failure_timeout": 2,
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 5.76,
+          "p95": 8.179999999999998,
+          "mean": 6.0858823529411765
+        },
+        "successful_path_m": {
+          "median": 0.2037195590544029,
+          "p95": 0.31820621573422064,
+          "mean": 0.22585239590638112
+        },
+        "peak_contact_force_n": {
+          "median": 5.614875567973573,
+          "p95": 473.5917129536383,
+          "maximum": 9130.13766842428
+        },
+        "obstacle_collision_events": 1,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.541129246470518,
+        "invalid_recordings": 0
+      },
+      "right-tilted": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.35,
+          "p95": 6.240000000000001,
+          "mean": 5.359
+        },
+        "successful_path_m": {
+          "median": 0.18529205661066228,
+          "p95": 0.2249469763060257,
+          "mean": 0.18854502769400228
+        },
+        "peak_contact_force_n": {
+          "median": 5.360723410647946,
+          "p95": 6.340425562190416,
+          "maximum": 6.854438362829409
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 1.5486570744542405,
+        "invalid_recordings": 0
+      }
+    },
+    "geometric": {
+      "left-nominal": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.29,
+          "p95": 6.309000000000001,
+          "mean": 5.398000000000001
+        },
+        "successful_path_m": {
+          "median": 0.18415660913146586,
+          "p95": 0.2263699128570491,
+          "mean": 0.18803045909828225
+        },
+        "peak_contact_force_n": {
+          "median": 3.7608241997926455,
+          "p95": 4.255196690671186,
+          "maximum": 4.414025336300269
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04819019231945276,
+        "invalid_recordings": 0
+      },
+      "right-tight": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.279999999999999,
+          "p95": 6.276000000000001,
+          "mean": 5.377
+        },
+        "successful_path_m": {
+          "median": 0.1818891227997259,
+          "p95": 0.22350337907489717,
+          "mean": 0.18653127721347101
+        },
+        "peak_contact_force_n": {
+          "median": 3.8789553201481612,
+          "p95": 4.674038222875647,
+          "maximum": 4.69936754742052
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04759223666042089,
+        "invalid_recordings": 0
+      },
+      "right-delayed": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.01,
+          "p95": 6.2620000000000005,
+          "mean": 5.215000000000001
+        },
+        "successful_path_m": {
+          "median": 0.17691604080947332,
+          "p95": 0.23028036141275515,
+          "mean": 0.1846774070830493
+        },
+        "peak_contact_force_n": {
+          "median": 4.93133496065949,
+          "p95": 6.110276316543417,
+          "maximum": 6.148963953290214
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04831836558878422,
+        "invalid_recordings": 0
+      },
+      "right-noisy": {
+        "trials": 20,
+        "successes": 0,
+        "success_rate": 0.0,
+        "failures": {
+          "failure_timeout": 20
+        },
+        "success_time_s": null,
+        "successful_path_m": null,
+        "peak_contact_force_n": {
+          "median": 0.0,
+          "p95": 0.0,
+          "maximum": 0.0
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04788110964000225,
+        "invalid_recordings": 0
+      },
+      "right-shifted": {
+        "trials": 20,
+        "successes": 16,
+        "success_rate": 0.8,
+        "failures": {
+          "failure_timeout": 3,
+          "failure_collision": 1
+        },
+        "success_time_s": {
+          "median": 6.0,
+          "p95": 8.14,
+          "mean": 6.27125
+        },
+        "successful_path_m": {
+          "median": 0.2106053191548643,
+          "p95": 0.30883723376047156,
+          "mean": 0.22833024410896638
+        },
+        "peak_contact_force_n": {
+          "median": 3.926154064145435,
+          "p95": 462.4465412349575,
+          "maximum": 9130.13766842428
+        },
+        "obstacle_collision_events": 1,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04824264906346798,
+        "invalid_recordings": 0
+      },
+      "right-tilted": {
+        "trials": 20,
+        "successes": 20,
+        "success_rate": 1.0,
+        "failures": {},
+        "success_time_s": {
+          "median": 5.27,
+          "p95": 6.200000000000001,
+          "mean": 5.394
+        },
+        "successful_path_m": {
+          "median": 0.18590385679384824,
+          "p95": 0.22272823294800834,
+          "mean": 0.1894693949443073
+        },
+        "peak_contact_force_n": {
+          "median": 3.889158307268324,
+          "p95": 4.349224733427902,
+          "maximum": 4.980494913484907
+        },
+        "obstacle_collision_events": 0,
+        "inference_deadline_misses": 0,
+        "median_per_episode_p95_inference_ms": 0.04863184876739979,
+        "invalid_recordings": 0
+      }
+    }
+  },
+  "learning_curve": [
+    {
+      "architecture": "act",
+      "training_demonstrations": 10,
+      "repeat": 0,
+      "routine_successes": 22,
+      "routine_trials": 50,
+      "recovery_successes": 13,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 10,
+      "repeat": 1,
+      "routine_successes": 1,
+      "routine_trials": 50,
+      "recovery_successes": 8,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 10,
+      "repeat": 2,
+      "routine_successes": 0,
+      "routine_trials": 50,
+      "recovery_successes": 7,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 20,
+      "repeat": 0,
+      "routine_successes": 23,
+      "routine_trials": 50,
+      "recovery_successes": 13,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 20,
+      "repeat": 1,
+      "routine_successes": 25,
+      "routine_trials": 50,
+      "recovery_successes": 15,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 20,
+      "repeat": 2,
+      "routine_successes": 24,
+      "routine_trials": 50,
+      "recovery_successes": 14,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 40,
+      "repeat": 0,
+      "routine_successes": 42,
+      "routine_trials": 50,
+      "recovery_successes": 16,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 40,
+      "repeat": 1,
+      "routine_successes": 22,
+      "routine_trials": 50,
+      "recovery_successes": 10,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "act",
+      "training_demonstrations": 40,
+      "repeat": 2,
+      "routine_successes": 12,
+      "routine_trials": 50,
+      "recovery_successes": 10,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 10,
+      "repeat": 0,
+      "routine_successes": 49,
+      "routine_trials": 50,
+      "recovery_successes": 14,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 10,
+      "repeat": 1,
+      "routine_successes": 29,
+      "routine_trials": 50,
+      "recovery_successes": 18,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 10,
+      "repeat": 2,
+      "routine_successes": 36,
+      "routine_trials": 50,
+      "recovery_successes": 15,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 20,
+      "repeat": 0,
+      "routine_successes": 37,
+      "routine_trials": 50,
+      "recovery_successes": 13,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 20,
+      "repeat": 1,
+      "routine_successes": 46,
+      "routine_trials": 50,
+      "recovery_successes": 17,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 20,
+      "repeat": 2,
+      "routine_successes": 26,
+      "routine_trials": 50,
+      "recovery_successes": 16,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 40,
+      "repeat": 0,
+      "routine_successes": 43,
+      "routine_trials": 50,
+      "recovery_successes": 13,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 40,
+      "repeat": 1,
+      "routine_successes": 50,
+      "routine_trials": 50,
+      "recovery_successes": 14,
+      "recovery_cases": 20
+    },
+    {
+      "architecture": "mlp",
+      "training_demonstrations": 40,
+      "repeat": 2,
+      "routine_successes": 43,
+      "routine_trials": 50,
+      "recovery_successes": 12,
+      "recovery_cases": 20
+    }
+  ],
+  "interpretation": "Routine test seeds are independent. Recovery has two correlated handoffs per seed: report 26 cases and 13 independent seeds separately. Learning curves use development data only."
+}
