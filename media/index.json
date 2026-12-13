@@ -2,7 +2,7 @@
   "created": "2026-12-11T22:19:14.313413-06:00",
   "repository_revision": "874a9cffb6dbfb5b662fc63b95c89b68c05ad00d",
   "counts": {
-    "figures": 48,
+    "figures": 49,
     "videos": 0
   },
   "capture_method": "Actual application widgets and MuJoCo viewer captured on a private virtual X11 display. Standalone scenes rendered by MuJoCo. New control inputs were scripted; historical raw data was read only.",
@@ -725,6 +725,19 @@
       "sha256": "6e65558489d9a5a83bac716b67914c9d61c0c5577a940fb7852366829664280f",
       "width": 3840,
       "height": 2160,
+      "kind": "figure"
+    },
+    {
+      "file": "screenshots/phantom-teleoperation.png",
+      "title": "Operator controlling simulated arm with PHANToM",
+      "caption": "The operator uses the PHANToM stylus to control the simulated robot arm.",
+      "source": "User-provided image",
+      "section": "PHANToM teleoperation",
+      "id": "F49",
+      "bytes": 5364356,
+      "sha256": "c1639852947622ad49883e6e6f459c97522b8abf00eaadc6b437d88dbfd0f951",
+      "width": 2880,
+      "height": 1616,
       "kind": "figure"
     }
   ]

@@ -79,4 +79,9 @@
 <td width="33%" align="center"><a href="sequences/autonomous-recovery-failure.png"><img src="thumbnails/F47.jpg" alt="Recovery failure sequence" width="300"></a><br>47<br><sub>The selected recovery failure is shown across six times and three controllers, allowing the stalled human ensemble trajectory to be compared with the reference insertion motions.</sub></td>
 <td width="33%" align="center"><a href="Screenshot%20from%202026-12-07%2018-06-16.png"><img src="thumbnails/F48.jpg" alt="Original workstation screenshot 7 December" width="300"></a><br>48<br><sub>The PHANToM driver, Cartesian operator panel and MuJoCo alignment cameras are displayed together in the workstation capture from 7 December.</sub></td>
 </tr>
+<tr>
+<td width="33%" align="center"><a href="screenshots/phantom-teleoperation.png"><img src="thumbnails/F49.jpg" alt="Operator controlling simulated arm with PHANToM" width="300"></a><br>49<br><sub>The operator uses the PHANToM stylus to control the simulated robot arm.</sub></td>
+<td></td>
+<td></td>
+</tr>
 </table>
