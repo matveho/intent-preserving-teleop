@@ -67,6 +67,10 @@ the task, but precision depends on the input mapping, available
 camera views, device workspace, and the operator's ability to
 separate translation from unintended wrist rotation.
 
+Shared autonomy combines human intent with machine assistance,
+preserving human judgment and integrating the efficiency and precision
+of robots.
+
 Our project investigates learned manipulation policies within this
 setting; the PHANToM provides the demonstration interface, MuJoCo
 provides the robot and contact dynamics, and the learning pipeline
@@ -105,6 +109,16 @@ The simulated insertion workspace is shown in Fig.~\ref{fig:robot-workspace}.
     \caption{The seven-joint Kinova Gen3 model carries a cylindrical peg toward a wall-mounted fixture under a six-dimensional Cartesian command interface.}
     \label{fig:robot-workspace}
 \end{figure}
+
+\subsection{Connection to Coursework}
+We chose to explore this project because it touches on haptic
+guidance explored in the lecture slides, has a solid foundation
+in the inverse kinematics methods that we learnt and have extended to
+a 7-DoF arm, and touches on related haptic research done by robotics
+labs at the university. Most concretely, we use the Jacobian to
+solve for joint angles, with prior understanding of the challenges 
+introduced in over-articulated Robots and how to handle
+multiple joint configurations.
 
 
 \section{Related Work}
