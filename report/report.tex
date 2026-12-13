@@ -103,6 +103,18 @@ Prior work has identified that blending human and robot policies can
 improve shared-control performance by considering user intent and
 user reaction in shared control teleoperation \cite{dragan2013policyblending}.
 
+Research conducted by our teaching assistant Sergey Khlynovskiy and
+his collaborators presents HITL-D, a human-in-the-loop diffusion
+shared-control system, and reports that it can improve manipulation
+efficiency while reducing perceived workload
+\cite{zilka2026hitld}. These results are not directly comparable with
+ours: HITL-D evaluates multiple users and tasks, whereas our
+human-in-the-loop pilot is a single-operator simulation study.
+Nevertheless, HITL-D's use of a diffusion policy for orientation
+assistance suggests a useful direction for future work: comparing
+diffusion-based assistance with our ACT and MLP policies in
+human-in-the-loop trials.
+
 For contact-rich manipulation, imitation-learning outcomes depend
 on how demonstrations are collected, which sensory modalities capture
 the interaction dynamics and which teaching methods are employed;
@@ -114,7 +126,6 @@ and synthetic data. This leaves broader sensing choices and physical-robot
 validation for future work. Most importantly, we recognize that
 Learning from Demonstration (LfD) is a standard way to derive robot
 policies by learning from examples, synthetic or otherwise \cite{argall2009survey}.
-
 
 \section{Simulation and Cartesian Control}
 
@@ -1189,6 +1200,14 @@ A. D. Dragan and S. S. Srinivasa,
 vol. 32, no. 7, pp. 790--805, June 2013.
 \href{https://doi.org/10.1177/0278364913490324}
 {doi:10.1177/0278364913490324}.
+
+\bibitem{zilka2026hitld}
+R. Zilka, S. Khlynovskiy, A. Wang, and M. Jagersand,
+``HITL-D: Human In The Loop Diffusion Assisted Shared Control,''
+arXiv:2605.21460, May 2026. [Online]. Available:
+\url{https://arxiv.org/abs/2605.21460}.
+\href{https://doi.org/10.48550/arXiv.2605.21460}
+{doi:10.48550/arXiv.2605.21460}.
 
 \bibitem{tsuji2026imitation}
 T. Tsuji, Y. Kato, G. Solak, H. Zhang, T. Petri\v{c}, F. Nori,
