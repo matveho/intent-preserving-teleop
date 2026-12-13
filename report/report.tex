@@ -5,6 +5,7 @@
 
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\ttdefault}{cmtt}
 \setlength{\emergencystretch}{2em}
@@ -95,6 +96,14 @@ examine whether ensemble disagreement provides useful information
 about impending failures; this makes it possible to distinguish
 successful reproduction of familiar task structure from robustness
 to states that are poorly represented in the demonstrations.
+
+The simulated insertion workspace is shown in Fig.~\ref{fig:robot-workspace}.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{../media/scenes/robot-workspace-overview.png}
+    \caption{The seven-joint Kinova Gen3 model carries a cylindrical peg toward a wall-mounted fixture under a six-dimensional Cartesian command interface.}
+    \label{fig:robot-workspace}
+\end{figure}
 
 
 \section{Related Work}
@@ -401,6 +410,15 @@ from being overwritten. Operator exclusion is represented by
 separate metadata, preserving the original trajectory; validation
 checks include missing records, nonfinite values, timestamp order,
 episode completion, and control-rate gaps.
+
+Figure~\ref{fig:demonstration-dataset} summarizes the training and validation
+episodes, their durations, and phase occupancy.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{../media/plots/demonstration-dataset.png}
+    \caption{The dataset contains 40 training and 10 validation episodes, totaling 44,235 control samples at 50 Hz; phase occupancy is derived from pose and contact state.}
+    \label{fig:demonstration-dataset}
+\end{figure}
 
 
 
