@@ -71,8 +71,9 @@ Our project investigates learned manipulation policies within this
 setting; the PHANToM provides the demonstration interface, MuJoCo
 provides the robot and contact dynamics, and the learning pipeline
 maps recent task observations to Cartesian motion commands. The
-broader motivation is intent-preserving assistance, expressed by
-the arbitration formulation
+broader motivation is intent-preserving assistance; we express
+the arbitration as a linear blend following the policy-blending
+formalism for shared control~\cite{dragan2013policyblending}:
 \begin{equation}
     \mathbf{u}_{\mathrm{cmd}}
     =
