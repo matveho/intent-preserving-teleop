@@ -99,8 +99,8 @@ to states that are poorly represented in the demonstrations.
 
 \section{Related Work}
 
-Prior work has identified that blending human and robot policies can
-improve shared-control performance by considering user intent and
+Prior work has identified that blending human and robot policies may be
+able to improve shared-control performance by considering user intent and
 user reaction in shared control teleoperation \cite{dragan2013policyblending}.
 
 Research conducted by our teaching assistant Sergey Khlynovskiy and
@@ -1140,7 +1140,8 @@ One avenue for a more robust evaluation of the state arbitration function and bl
 employs entropy of belief distributions for the arbitration strategy, and implements
 policy blending as a Model Predictive Control (MPC) problem \cite{genua2026intentmpc}.
 The paper indicates that the strategy leads to more continuity in the level of autonomy,
-and creates smoother transitions which leads to improved task performance. 
+and creates smoother transitions which leads to improved task performance. This may be worth
+exploring in the context of a peg insertion task.
 Finally, the current work considers only a single task and geometry family; 
 testing additional target orientations, peg shapes, and insertion tasks will be important 
 to establish the generality of the proposed approach. 
@@ -1148,7 +1149,7 @@ Analyzing whether performance scales with the number of demonstrations and the e
 demonstration strategies (e.g., fast vs. slow, or aggressive vs. conservative) approaches
 will also be important to understand the data efficiency of the proposed approach.
 Additional work could also compare our ACT results with other architectures. Other modalities and policy
-learning methods such as VLAs have been employed with success \cite{shen2026fomi}, in addition to diffusion policies
+learning methods such as VLAs have been employed in robotics with success \cite{shen2026fomi}, in addition to diffusion policies
 which perform well on multimodal visuomotor manipulation tasks \cite{chi2024diffusionpolicy}.
 
 \section{Conclusion}
